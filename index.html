@@ -895,6 +895,40 @@
   .profile-rank-badge.is-podium{border-color:var(--gold-line);color:var(--gold);background:color-mix(in srgb,var(--gold) 7%,var(--surface))}
   .individual-badges>.profile-rank-badge.is-podium{border-color:var(--gold-line);color:var(--gold);background:color-mix(in srgb,var(--gold) 7%,var(--surface))}
   @media(max-width:620px){.team-highlight-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px}.team-highlight-grid>div>strong{font-size:22px}.team-contribution-list>div{font-size:13px}.team-ranking-badges{gap:6px}.profile-rank-badge{font-size:10px;padding:4px 8px}}
+  /* Halbfinal-Bericht: Spielverlauf zuerst, aktuelle Turnierwerte danach */
+  .duel-dialog{width:min(1140px,calc(100% - 24px));max-height:93vh;overflow-y:auto;overscroll-behavior:contain}
+  .duel-dialog>.detail-head{position:sticky;top:0;z-index:4;background:var(--surface)}
+  .duel-teams.with-score{grid-template-columns:minmax(0,1fr) 190px minmax(0,1fr);align-items:center;gap:22px;margin-bottom:22px}
+  .duel-dialog .duel-team img{width:110px;height:110px}
+  .duel-scoreboard{text-align:center}
+  .duel-scoreboard>strong{display:block;font-size:47px;font-weight:650;letter-spacing:-.06em;line-height:1.1;color:var(--blue)}
+  .duel-scoreboard>span{display:block;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:7px 0 12px}
+  .duel-scoreboard>small{display:block;font-size:12px;color:var(--muted);line-height:1.7}
+  .duel-section-head{display:flex;align-items:end;justify-content:space-between;gap:18px;margin:26px 0 15px}
+  .detail-body .duel-section-head h4{margin:0;color:var(--ink);font-size:20px;letter-spacing:-.035em;text-transform:none}
+  .duel-section-head>span{font-size:12px;color:var(--muted);text-align:right}
+  .duel-report{padding:1px 0 22px;border-top:1px solid var(--line)}
+  .match-timeline .story-scroll{overflow:hidden;padding-bottom:0}
+  .match-timeline .story-track{min-width:0;max-width:none}
+  .match-timeline .story-selection{margin-top:8px}
+  .duel-match-scorers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:22px}
+  .duel-scorer-card{padding:18px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+  .duel-scorer-card h5{font-size:15px;letter-spacing:-.02em;color:var(--blue);margin:0 0 14px}
+  .duel-scorer-card:last-child h5{color:var(--teal)}
+  .duel-scorer-card>div{display:flex;align-items:center;justify-content:space-between;gap:15px;font-size:14px;padding:10px 0;border-top:1px solid var(--line)}
+  .duel-scorer-card>div>strong{font-size:15px;color:var(--blue);white-space:nowrap}
+  .duel-scorer-card small{display:block;font-size:11px;color:var(--muted);margin-top:4px}
+  .duel-current-teams{border-top:2px solid var(--line);padding-top:2px}
+  .duel-empty-report{padding:20px;border:1px solid var(--line);border-radius:12px;background:var(--paper);font-size:14px;color:var(--muted);line-height:1.7;margin-bottom:24px}
+  @media(max-width:620px){
+    .duel-teams.with-score{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 14px}
+    .duel-teams.with-score>.duel-team:first-child{grid-column:1;grid-row:1}
+    .duel-teams.with-score>.duel-team:last-child{grid-column:2;grid-row:1}
+    .duel-scoreboard{grid-column:1/-1;grid-row:2;padding:14px 0;background:var(--paper);border:1px solid var(--line);border-radius:12px}
+    .duel-scoreboard>strong{font-size:39px}.duel-scoreboard>span{margin-bottom:5px}.duel-dialog .duel-team img{width:90px;height:90px}
+    .duel-section-head{gap:12px;align-items:start}.detail-body .duel-section-head h4{font-size:18px}.duel-section-head>span{max-width:145px;font-size:11px}
+    .duel-match-scorers{grid-template-columns:1fr;gap:12px}.duel-scorer-card{padding:15px}.match-timeline .story-selection{font-size:14px}
+  }
 </style>
 <script>
   (function(){
@@ -953,7 +987,7 @@
         <div id="ko-hf2" class="semifinal-slot"></div>
       </div>
       <div id="ko-p3" class="bronze-slot"></div>
-      <p class="stage-hint">Team oder Logo anklicken und den Weg durch die Vorrunde entdecken.</p>
+      <p class="stage-hint">Team oder Logo anklicken und den Weg durchs Turnier entdecken.</p>
     </div>
     <div id="finalfour-insights" class="finalfour-insights"></div>
   </section>
@@ -1030,7 +1064,7 @@
 </div>
 
 <dialog class="duel-dialog" id="ko-comparison" aria-labelledby="duel-title">
-  <div class="detail-head"><div><div class="profile-eyebrow">Vorrunde im Vergleich</div><h3 id="duel-title">Das Duell</h3></div><button class="detail-close" type="button" data-close-duel aria-label="Vergleich schließen" autofocus>&times;</button></div>
+  <div class="detail-head"><div><div class="profile-eyebrow" id="duel-kicker">Spielbericht &amp; aktueller Turnierstand</div><h3 id="duel-title">Das Duell</h3></div><button class="detail-close" type="button" data-close-duel aria-label="Vergleich schließen" autofocus>&times;</button></div>
   <div class="detail-body" id="duel-body"></div>
 </dialog>
 
@@ -1040,7 +1074,7 @@
 </dialog>
 
 <dialog class="player-detail-dialog" id="player-detail" aria-labelledby="player-detail-title">
-  <div class="detail-head"><div><div class="profile-eyebrow">Spielerprofil · Vorrunde</div><h3 id="player-detail-title"></h3></div><button class="detail-close" type="button" data-close-player aria-label="Spielerprofil schließen" autofocus>&times;</button></div>
+  <div class="detail-head"><div><div class="profile-eyebrow">Spielerprofil · Turnier</div><h3 id="player-detail-title"></h3></div><button class="detail-close" type="button" data-close-player aria-label="Spielerprofil schließen" autofocus>&times;</button></div>
   <div class="detail-body" id="player-detail-body"></div>
 </dialog>
 
@@ -1129,7 +1163,7 @@ const SPIELE = [
    ========================================================================= */
 const KO = {
   hf1:    { tag:"Donnerstag", datum:"03.12.2026 12:30", titel:"Halbfinale 1 · Sieger A – Zweiter B", t1:0, t2:0, gespielt:false },
-  hf2:    { tag:"Mittwoch",   datum:"02.12.2026 12:30", titel:"Halbfinale 2 · Sieger B – Zweiter A", t1:0, t2:0, gespielt:false },
+  hf2:    { tag:"Mittwoch",   datum:"02.12.2026 12:30", titel:"Halbfinale 2 · Sieger B – Zweiter A", t1:10, t2:6, gespielt:true },
   platz3: { tag:"Mittwoch",   datum:"09.12.2026 12:30", titel:"Spiel um Platz 3",                    t1:0, t2:0, gespielt:false },
   finale: { tag:"Mittwoch",   datum:"09.12.2026 12:45", titel:"Finale",                              t1:0, t2:0, gespielt:false },
 };
@@ -1338,6 +1372,17 @@ const KICKTIPP = {
 const DEFAULT_LOGO = "default.png";
 // Chronologische Tore: Seite a = Heimteam (a), Seite b = Gastteam (b) des jeweiligen Spiels.
 const MATCH_STORIES = [
+  {
+    datum:"02.12.2026 12:30", a:"Alpha & Omega", b:"Hopfentornado", duration:8 + 14 / 60,
+    goals:[
+      ["a","Otto","0:02"],["a","Alex","0:34"],["b","Viktor","0:48"],
+      ["a","Alex","1:15"],["b","Viktor","1:30"],["b","Andreas","2:20"],
+      ["a","Otto","2:51"],["b","Andreas","3:15"],["a","Viktor","3:38",true],
+      ["b","Viktor","4:00"],["a","Otto","4:27"],["a","Otto","5:09"],
+      ["b","Alex","5:55",true],["a","Otto","6:08"],["a","Otto","7:49"],
+      ["a","Alex","8:14"]
+    ]
+  },
   {
     "datum": "26.11.2026 12:30",
     "a": "Aus Versehen",
@@ -2981,23 +3026,56 @@ function storyGoals(story){
   return goals;
 }
 
+function matchTimelineMarkup(spiel,story,prefix){
+  const goals = storyGoals(story), last = goals.at(-1);
+  const winningSide = spiel.t1 > spiel.t2 ? "a" : spiel.t2 > spiel.t1 ? "b" : null;
+  const duration = formatStoryDuration(story);
+  const winning = goal => goal === last && goal.side === winningSide && goal.a === spiel.t1 && goal.b === spiel.t2;
+  return `<section class="match-timeline" id="${prefix}-timeline" aria-label="Tor-Zeitstrahl">
+    <div class="story-legend"><span class="story-home">↑ ${esc(spiel.a)}</span><span class="story-away">${esc(spiel.b)} ↓</span></div>
+    ${story.estimated || story.sequenceEstimated ? `<p class="story-hint">Die Zuordnung der Torschützen zur Torfolge ist nachträglich verteilt.</p>` : ""}
+    ${story.timesEstimated ? `<p class="story-hint">Geschätzte Torzeiten: 27 Sekunden pro Tor.</p>` : ""}
+    <p class="story-hint">${duration ? `Spieldauer ${duration} · ` : ""}Alle Tore auf einen Blick · Tore anklicken für Details</p>
+    <div class="story-scroll" role="region" aria-label="Vollständiger Torverlauf">
+      <div class="story-track">${goals.map((goal,index) => `
+        <button type="button" class="story-goal ${goal.side === "b" ? "away" : ""} ${winning(goal) ? "winner" : ""}" style="left:${goal.position}%" data-goal="${index}" aria-pressed="false"
+          aria-label="${goal.number}. Tor: ${esc(goal.scorer)}${goal.ownGoal ? " (Eigentor)" : ""}, ${goal.a} zu ${goal.b}${goal.timeLabel ? ", "+goal.timeLabel : ""}${winning(goal) ? ", Siegtor" : ""}">
+          <span class="story-scorer">${esc(goal.scorer)}${goal.ownGoal ? " (Eigentor)" : ""}</span><span class="story-goal-score">${goal.a}:${goal.b}${goal.timeLabel ? `<span class="story-goal-minute">${goal.timeLabel}</span>` : ""}</span><span class="story-ball" aria-hidden="true">⚽</span>
+        </button>`).join("")}</div>
+    </div>
+    <div class="story-selection" id="${prefix}-selection" aria-live="polite"></div>
+  </section>`;
+}
+
+function bindMatchTimeline(spiel,story,prefix){
+  const root = document.getElementById(prefix+"-timeline");
+  if (!root) return;
+  const goals = storyGoals(story), buttons = root.querySelectorAll("[data-goal]");
+  const select = index => {
+    const goal = goals[index];
+    if (!goal) return;
+    buttons.forEach(button => button.setAttribute("aria-pressed",Number(button.dataset.goal) === index ? "true" : "false"));
+    const last = goals.at(-1), isWinner = goal === last && ((spiel.t1 > spiel.t2 && goal.side === "a") || (spiel.t2 > spiel.t1 && goal.side === "b"));
+    document.getElementById(prefix+"-selection").innerHTML = `<strong>${goal.a} : ${goal.b}</strong>${playerLink(goal.scorer,torschuetzeTeam(goal,spiel))}${goal.ownGoal ? " (Eigentor)" : ""}<span> · ${esc(goal.side === "a" ? spiel.a : spiel.b)} · ${goal.number}. Tor${goal.timeLabel ? " · "+esc(goal.timeLabel) : ""}${isWinner ? " · Siegtor!" : ""}</span>`;
+  };
+  buttons.forEach(button => button.addEventListener("click",() => select(Number(button.dataset.goal))));
+  select(0);
+}
+
+function matchScorersMarkup(spiel,story){
+  const scorers = new Map();
+  storyGoals(story).forEach(goal => {
+    const key = goal.side+":"+goal.scorer+":"+goal.ownGoal;
+    const scorer = scorers.get(key) || {...goal,goals:0};scorer.goals++;scorers.set(key,scorer);
+  });
+  return `<div class="story-scorers">${[...scorers.values()].sort((a,b) => b.goals-a.goals).map(scorer => `<div class="${scorer.side === "a" ? "story-home" : "story-away"}">${playerLink(scorer.scorer,torschuetzeTeam(scorer,spiel))}${scorer.ownGoal ? " (Eigentor)" : ""}<b>${scorer.goals}</b></div>`).join("")}</div>`;
+}
+
 function openMatchStory(index){
-  const spiel = SPIELE[index];
+  const spiel = alleSpiele()[index];
   const story = spiel && matchStory(spiel);
   if (!story) return;
-  const goals = storyGoals(story);
-  const scorers = new Map();
-  goals.forEach(goal => {
-    const key = goal.side + ":" + goal.scorer + ":" + goal.ownGoal;
-    const entry = scorers.get(key) || {side:goal.side, scorer:goal.scorer, ownGoal:goal.ownGoal, goals:0};
-    entry.goals++;
-    scorers.set(key, entry);
-  });
   const durationLabel = formatStoryDuration(story);
-  const finalGoal = goals[goals.length-1];
-  const winningSide = spiel.t1 > spiel.t2 ? "a" : spiel.t2 > spiel.t1 ? "b" : null;
-  const isWinningGoal = goal => goal === finalGoal && goal.side === winningSide &&
-    goal.a === spiel.t1 && goal.b === spiel.t2;
   const dialog = document.getElementById("match-story");
   document.getElementById("story-body").innerHTML = `
     <div class="story-summary">
@@ -3006,34 +3084,8 @@ function openMatchStory(index){
       <div class="story-team">${logoImg(spiel.b)}${esc(spiel.b)}</div>
     </div>
     <p class="story-meta">${esc(spiel.tag)} · ${esc(spiel.datum)} · ${esc(spiel.phase)}</p>
-    <div class="story-legend"><span class="story-home">↑ ${esc(spiel.a)}</span><span class="story-away">${esc(spiel.b)} ↓</span></div>
-    ${story.estimated || story.sequenceEstimated ? `<p class="story-hint">Nachträglich verteilt: Die Zuordnung der Torschützen zur Torfolge ist beispielhaft.</p>` : ""}
-    ${story.timesEstimated ? `<p class="story-hint">Geschätzte Torzeiten: 27 Sekunden pro Tor. Die Spieldauer ergibt sich aus der Anzahl aller Tore × 27 Sekunden.</p>` : ""}
-    <p class="story-hint">Torfolge${durationLabel ? ` · Spieldauer ${durationLabel}` : ""} · Seitlich scrollen · Ball antippen für Details</p>
-    <div class="story-scroll" role="region" aria-label="Horizontaler Torverlauf">
-      <div class="story-track">${goals.map((goal,i) => `
-        <button type="button" class="story-goal ${goal.side === "b" ? "away" : ""} ${isWinningGoal(goal) ? "winner" : ""}" style="left:${goal.position}%"
-          data-goal="${i}" aria-pressed="${i === 0}" aria-label="${goal.number}. Tor: ${esc(goal.scorer)}${goal.ownGoal ? " (Eigentor)" : ""}, ${goal.a} zu ${goal.b}${goal.timeLabel ? `, ${goal.timeLabel}` : ""}${isWinningGoal(goal) ? ", Siegtor" : ""}">
-          <span class="story-scorer">${esc(goal.scorer)}${goal.ownGoal ? " (Eigentor)" : ""}</span><span class="story-goal-score">${goal.a}:${goal.b}${goal.timeLabel ? `<span class="story-goal-minute">${goal.timeLabel}</span>` : ""}</span>
-          <span class="story-ball" aria-hidden="true">⚽</span>
-        </button>`).join("")}</div>
-    </div>
-    <div class="story-selection" id="story-selection" aria-live="polite"></div>
-    <h4>Torschützen</h4>
-    <div class="story-scorers">${[...scorers.values()].sort((x,y) => y.goals-x.goals).map(entry =>
-      `<div class="${entry.side === "a" ? "story-home" : "story-away"}">${playerLink(entry.scorer,torschuetzeTeam(entry,spiel))}${entry.ownGoal ? " (Eigentor)" : ""}<b>${entry.goals}</b></div>`).join("")}</div>`;
-  const selectGoal = index => {
-    const goal = goals[index];
-    document.querySelectorAll("[data-goal]").forEach(button => {
-      button.setAttribute("aria-pressed", Number(button.dataset.goal) === index ? "true" : "false");
-    });
-    document.getElementById("story-selection").innerHTML = `<strong>${goal.a} : ${goal.b}</strong>
-      ${playerLink(goal.scorer,torschuetzeTeam(goal,spiel))}${goal.ownGoal ? " (Eigentor)" : ""} <span>· ${esc(goal.side === "a" ? spiel.a : spiel.b)} · ${goal.number}. Tor${goal.timeLabel ? ` · ${goal.timeLabel}` : ""}${isWinningGoal(goal) ? " · Siegtor!" : ""}</span>`;
-  };
-  document.querySelectorAll("[data-goal]").forEach(button => {
-    button.addEventListener("click", () => selectGoal(Number(button.dataset.goal)));
-  });
-  selectGoal(0);
+    ${matchTimelineMarkup(spiel,story,"story")}<h4>Torschützen</h4>${matchScorersMarkup(spiel,story)}`;
+  bindMatchTimeline(spiel,story,"story");
   dialog.showModal();
 }
 function logoImg(name){
@@ -3117,6 +3169,15 @@ function alleSpiele(){
     a:koTeam(k,"a"), b:koTeam(k,"b"), t1:KO[k].t1, t2:KO[k].t2,
     gespielt:KO[k].gespielt, isKo:true
   }))];
+}
+
+function gespielteTurnierspiele(){
+  return alleSpiele().filter(spiel => spiel.gespielt && byName.has(norm(spiel.a)) && byName.has(norm(spiel.b)))
+    .sort((a,b) => datumWert(a.datum)-datumWert(b.datum));
+}
+
+function spielIndex(spiel){
+  return alleSpiele().findIndex(match => match.datum === spiel.datum && norm(match.a) === norm(spiel.a) && norm(match.b) === norm(spiel.b));
 }
 
 function datumWert(datum){
@@ -3294,7 +3355,7 @@ function offensivVerteidiger(spieler){
 
 // Ohne gemeldete Spieldauer zählt die vorhandene Zeit des letzten Tores.
 function spieleNachDauer(){
-  return SPIELE.filter(spiel => spiel.gespielt)
+  return gespielteTurnierspiele()
     .map(spiel => {
       const story = matchStory(spiel);
       const gemeldet = Number.isFinite(story?.duration) && story.duration > 0;
@@ -3315,7 +3376,7 @@ function mvpVergleich(a,b){
 }
 
 function statistikDaten(){
-  const gespielt = SPIELE.filter(m => m.gespielt);
+  const gespielt = gespielteTurnierspiele();
   const events = [];
   const timedMatches = [];
   gespielt.forEach(spiel => {
@@ -3528,16 +3589,16 @@ function renderStatistiken(){
 
   if (fireRates.teams[0]) {
     const record = fireRates.teams[0];
-    karten.push(statCard({icon:"🔥",label:"Feuerrate · Teams",wert:numberDE(record.rate.seconds)+" s",
+    karten.push(statCard({icon:"🔥",label:"Feuerrate · Teams",wert:(record.rate.estimated ? "ca. " : "")+numberDE(record.rate.seconds)+" s",
       name:record.name,meta:"Kürzester Abstand eigener Tore · auch spielübergreifend",teams:[record.team]}));
   }
   if (fireRates.players[0]) {
     const record = fireRates.players[0];
-    karten.push(statCard({icon:"🚀",label:"Feuerrate · Spieler",wert:numberDE(record.rate.seconds)+" s",
+    karten.push(statCard({icon:"🚀",label:"Feuerrate · Spieler",wert:(record.rate.estimated ? "ca. " : "")+numberDE(record.rate.seconds)+" s",
       name:record.name,meta:record.team+" · Kürzester Abstand eigener Tore",teams:[record.team]}));
   }
 
-  const played = SPIELE.filter(m => m.gespielt);
+  const played = gespielteTurnierspiele();
   const covered = played.filter(m => matchStory(m));
   const estimated = covered.filter(m => matchStory(m).estimated || matchStory(m).sequenceEstimated).length;
   document.getElementById("stats-coverage").textContent =
@@ -3565,7 +3626,7 @@ function renderStatistiken(){
 
 
 function statistikRanglisten(){
-  const games = SPIELE.filter(m=>m.gespielt);
+  const games = gespielteTurnierspiele();
   const entry = (value,name,meta,player = null,detail = "") => ({value,name,meta,player,detail});
   const matchText = m => m.a + " " + m.t1 + ":" + m.t2 + " " + m.b;
   const players = new Map(), totals = new Map(), goals = [], gaps = [];
@@ -3613,8 +3674,8 @@ function statistikRanglisten(){
     "MVP-Wertung":people.filter(e=>e.goals>=5).map(e=>({...e,share:e.goals/totals.get(e.team)})).sort(mvpVergleich).map(e=>entry(Math.round(e.share*100)+" %",e.name,e.team+" · ab 5 Toren",{name:e.name,team:e.team})),
     "Durststrecke · Teams":droughts.teams.map(record=>entry(formatSeconds(record.drought.seconds)+" Min.",record.name,"Spielübergreifend · reine Spielzeit",null,droughtDescription(record.drought))),
     "Durststrecke · Spieler":droughts.players.map(record=>entry(formatSeconds(record.drought.seconds)+" Min.",record.name,record.team+" · Teamspielzeit",{name:record.name,team:record.team},droughtDescription(record.drought))),
-    "Feuerrate · Teams":fireRates.teams.map(record=>entry(numberDE(record.rate.seconds)+" s",record.name,"Kürzester eigener Torabstand · auch spielübergreifend",null,fireRateDescription(record.rate))),
-    "Feuerrate · Spieler":fireRates.players.map(record=>entry(numberDE(record.rate.seconds)+" s",record.name,record.team+" · Kürzester eigener Torabstand",{name:record.name,team:record.team},fireRateDescription(record.rate)))
+    "Feuerrate · Teams":fireRates.teams.map(record=>entry((record.rate.estimated ? "ca. " : "")+numberDE(record.rate.seconds)+" s",record.name,"Kürzester eigener Torabstand · auch spielübergreifend",null,fireRateDescription(record.rate))),
+    "Feuerrate · Spieler":fireRates.players.map(record=>entry((record.rate.estimated ? "ca. " : "")+numberDE(record.rate.seconds)+" s",record.name,record.team+" · Kürzester eigener Torabstand",{name:record.name,team:record.team},fireRateDescription(record.rate)))
   };
 }
 
@@ -3653,7 +3714,7 @@ function openStatsRanking(title,entries){
       if (player) extra = `${player.goals} Tore · ${numberDE(player.share*100)} % Teamanteil · ${player.lastTwo} Tore in den letzten 2 Teamspielen`;
     } else if (namedTeam) {
       const profile = teamSnapshot(namedTeam.name);
-      extra = `${profile.group.s} Siege aus ${profile.group.sp} Gruppenspielen · ${profile.group.tore}:${profile.group.gegen} Tore · Gruppe ${namedTeam.gruppe}`;
+      extra = `${profile.total.s} Siege aus ${profile.total.sp} Turnierspielen · ${profile.total.tore}:${profile.total.gegen} Tore · Gruppe ${namedTeam.gruppe}`;
     }
     if (match) {
       const story = matchStory(match), duration = story && formatStoryDuration(story);
@@ -3685,7 +3746,7 @@ function renderMatchday(heute = new Date()){
   const p = spiel.gespielt ? gewinnchanceVorSpiel(spiel) : gewinnchance(spiel.a, spiel.b);
   const prognose = p ? `<span class="prediction">${spiel.gespielt ? "Prognose vor dem Spiel" : "Prognose"}: ${prozent(p.a)} (${quote(p.a)}) · ${prozent(p.b)} (${quote(p.b)})</span>` : "";
   const story = matchStory(spiel);
-  const storyIndex = story ? SPIELE.indexOf(spiel) : -1;
+  const storyIndex = story ? spielIndex(spiel) : -1;
   const duration = story ? formatStoryDuration(story) : "";
   const score = spiel.gespielt ? `${spiel.t1} : ${spiel.t2}` : "– : –";
   return `<div class="matchday-card" ${storyIndex >= 0 ? `data-match="${storyIndex}"` : ""}>
@@ -3712,11 +3773,15 @@ function teamSnapshot(name){
   const place = table.indexOf(group) + 1;
   const games = teamSpiele(name).sort((a,b) => datumWert(a.datum) - datumWert(b.datum));
   const played = games.filter(game => game.gespielt);
-  const groupGames = SPIELE.filter(game => game.gespielt && game.phase === "Gruppe " + team.gruppe &&
-    [norm(game.a), norm(game.b)].includes(norm(name)));
+  const total = played.reduce((sum,game) => {
+    const home = norm(game.a) === norm(name), scored = home ? game.t1 : game.t2, conceded = home ? game.t2 : game.t1;
+    sum.sp++;sum.tore+=scored;sum.gegen+=conceded;
+    if (scored > conceded) sum.s++;else if (scored < conceded) sum.n++;
+    return sum;
+  },{sp:0,s:0,n:0,tore:0,gegen:0});
   const scorers = new Map([[team.p1,0], [team.p2,0]]);
   let covered = 0;
-  groupGames.forEach(game => {
+  played.forEach(game => {
     const story = matchStory(game);
     if (!story) return;
     covered++;
@@ -3732,7 +3797,7 @@ function teamSnapshot(name){
     return {game, opponent:home ? game.b : game.a, scored, conceded,
       result:scored > conceded ? "S" : scored < conceded ? "N" : "U"};
   });
-  return {team, group, place, games, played, form, covered,
+  return {team, group, total, place, games, played, form, covered,
     scorers:[...scorers].map(([name,goals]) => ({name,goals})).sort((a,b) => b.goals-a.goals || a.name.localeCompare(b.name,"de")),
     rating:Math.round(ratingDaten().ratings.get(norm(name)) || 1000)};
 }
@@ -3824,7 +3889,7 @@ function goalDroughtData(teamName,playerName = null){
   if (playerName && team && ![team.p1,team.p2].some(name => norm(name) === norm(playerName))) {
     return {team:teamName,player:playerName,excluded:true,seconds:null,covered:0,totalGames:0};
   }
-  const games = SPIELE.filter(game => game.gespielt && [norm(game.a),norm(game.b)].includes(norm(teamName)))
+  const games = gespielteTurnierspiele().filter(game => game.gespielt && [norm(game.a),norm(game.b)].includes(norm(teamName)))
     .sort((a,b) => datumWert(a.datum)-datumWert(b.datum));
   let elapsed = 0, lastOwn = 0, start = null, best = null, covered = 0;
   const estimates = [];
@@ -3878,7 +3943,7 @@ function droughtSummaryMarkup(drought){
 }
 
 function fireRateData(teamName,playerName = null){
-  const games = SPIELE.filter(game => game.gespielt && [norm(game.a),norm(game.b)].includes(norm(teamName)))
+  const games = gespielteTurnierspiele().filter(game => game.gespielt && [norm(game.a),norm(game.b)].includes(norm(teamName)))
     .sort((a,b) => datumWert(a.datum)-datumWert(b.datum));
   const estimates = [];
   let elapsed = 0, previous = null, best = null, covered = 0;
@@ -3924,13 +3989,13 @@ function fireRateDescription(rate){
 function fireRateSummaryMarkup(rate){
   if (!rate || rate.seconds === null) return `<p class="profile-footnote">Für die Feuerrate werden mindestens zwei eigene Tore mit Zeitangaben benötigt.</p>`;
   const point = goal => `<strong>${esc(goal.game.a)} ${goal.game.t1}:${goal.game.t2} ${esc(goal.game.b)}</strong><span>${esc(goal.game.datum)} · ${formatSeconds(goal.seconds)} · Tor ${goal.number} · ${esc(goal.scorer)}</span>`;
-  return `<div class="drought-summary"><div class="drought-value"><strong>${numberDE(rate.seconds)} s</strong><span>Kürzester Abstand zwischen eigenen Toren</span><small>${rate.gamesSpanned > 1 ? "Spielübergreifend · "+rate.gamesSpanned+" Teamspiele" : "Im selben Spiel"}${rate.estimated ? " · inkl. Schätzzeiten" : " · gemeldete Torzeiten"}</small></div><div class="drought-range"><div><small>Erster eigener Treffer</small>${point(rate.from)}</div><div><small>Nächster eigener Treffer</small>${point(rate.to)}</div></div></div><p class="profile-footnote">Kürzeste gespielte Zeit zwischen zwei selbst erzielten Toren, auch über Spielgrenzen hinweg. Andere Treffer dazwischen sind erlaubt. Pausen zwischen Partien und Eigentore zählen nicht. Fehlende Torzeiten sind mit 27 Sekunden pro Tor ergänzt und als geschätzt gekennzeichnet.</p>`;
+  return `<div class="drought-summary"><div class="drought-value"><strong>${rate.estimated ? "ca. " : ""}${numberDE(rate.seconds)} s</strong><span>Kürzester Abstand zwischen eigenen Toren</span><small>${rate.gamesSpanned > 1 ? "Spielübergreifend · "+rate.gamesSpanned+" Teamspiele" : "Im selben Spiel"}${rate.estimated ? " · inkl. Schätzzeiten" : " · gemeldete Torzeiten"}</small></div><div class="drought-range"><div><small>Erster eigener Treffer</small>${point(rate.from)}</div><div><small>Nächster eigener Treffer</small>${point(rate.to)}</div></div></div><p class="profile-footnote">Kürzeste gespielte Zeit zwischen zwei selbst erzielten Toren, auch über Spielgrenzen hinweg. Andere Treffer dazwischen sind erlaubt. Pausen zwischen Partien und Eigentore zählen nicht. Fehlende Torzeiten sind mit 27 Sekunden pro Tor ergänzt und als geschätzt gekennzeichnet.</p>`;
 }
 
 function ballerbudenDaten(names = finalfourNames()){
   return names.map(name => {
     const matches = [];
-    SPIELE.filter(game => game.gespielt && [norm(game.a),norm(game.b)].includes(norm(name)))
+    gespielteTurnierspiele().filter(game => game.gespielt && [norm(game.a),norm(game.b)].includes(norm(name)))
       .sort((a,b) => datumWert(a.datum)-datumWert(b.datum)).forEach(game => {
         const match = teamGoalIntervals(game,matchStory(game),name);
         if (match) matches.push(match);
@@ -3963,16 +4028,16 @@ function finalfourPlayerData(names = finalfourNames()){
   const addPlayer = (team,name) => {
     const profile = profiles.get(norm(team)), key = norm(team)+"|"+norm(name);
     if (!profile || players.has(key)) return;
-    players.set(key,{name,team:profile.team.name,goals:0,ownGoals:0,teamGoals:profile.group.tore,
+    players.set(key,{name,team:profile.team.name,goals:0,ownGoals:0,teamGoals:profile.total.tore,
       history:[],reliableGames:0,bestStreak:0,streakMatch:null});
   };
   profiles.forEach(profile => [profile.team.p1,profile.team.p2].forEach(name => addPlayer(profile.team.name,name)));
   // Auch zusätzlich gemeldete Torschützen aus den Spielprotokollen berücksichtigen.
-  SPIELE.filter(game => game.gespielt).forEach(game => {
+  gespielteTurnierspiele().filter(game => game.gespielt).forEach(game => {
     const story = matchStory(game);
     if (story) storyGoals(story).forEach(goal => addPlayer(torschuetzeTeam(goal,game),goal.scorer));
   });
-  [...SPIELE].filter(game => game.gespielt).sort((a,b) => datumWert(a.datum)-datumWert(b.datum)).forEach(game => {
+  [...gespielteTurnierspiele()].filter(game => game.gespielt).sort((a,b) => datumWert(a.datum)-datumWert(b.datum)).forEach(game => {
     const story = matchStory(game), goals = story ? storyGoals(story) : [];
     const reliable = Boolean(story && !story.estimated && !story.sequenceEstimated);
     const participants = [...players.values()].filter(player => [norm(game.a),norm(game.b)].includes(norm(player.team)));
@@ -4007,7 +4072,7 @@ function finalfourPlayerData(names = finalfourNames()){
 function teamAnalysisData(name){
   const profile = teamSnapshot(name);
   if (!profile) return null;
-  const history = SPIELE.filter(game => game.gespielt && game.phase === "Gruppe " + profile.team.gruppe &&
+  const history = gespielteTurnierspiele().filter(game =>
     [norm(game.a),norm(game.b)].includes(norm(name)))
     .sort((a,b) => datumWert(a.datum)-datumWert(b.datum)).map(game => {
       const home = norm(game.a) === norm(name);
@@ -4051,14 +4116,14 @@ function teamAnalysisData(name){
 
 function teamProgressChart(analysis){
   let scored = 0, conceded = 0;
-  const points = [{scored:0,conceded:0,label:"Start",description:"Vor der Vorrunde"},...analysis.history.map(item => {
+  const points = [{scored:0,conceded:0,label:"Start",description:"Vor dem Turnier"},...analysis.history.map(item => {
     scored += item.scored;conceded += item.conceded;
     return {scored,conceded,label:item.game.datum.slice(0,5),description:`${item.game.datum} gegen ${item.opponent}: insgesamt ${scored}:${conceded} Tore`};
   })];
   const maximum = Math.max(10,Math.ceil(Math.max(scored,conceded)/10)*10);
   const x = index => 38+index*308/Math.max(1,points.length-1), y = value => 116-value/maximum*92;
   const path = key => points.map((point,index) => `${index ? "L" : "M"}${x(index)},${y(point[key])}`).join(" ");
-  return `<svg class="player-progress-chart team-progress-chart" viewBox="0 0 370 144" role="img" aria-label="Tore und Gegentore im Vorrundenverlauf von ${esc(analysis.profile.team.name)}. Insgesamt ${scored}:${conceded} Tore.">
+  return `<svg class="player-progress-chart team-progress-chart" viewBox="0 0 370 144" role="img" aria-label="Tore und Gegentore im Turnierverlauf von ${esc(analysis.profile.team.name)}. Insgesamt ${scored}:${conceded} Tore.">
     ${[0,maximum/2,maximum].map(value => `<line x1="32" x2="352" y1="${y(value)}" y2="${y(value)}" class="chart-baseline"/><text x="24" y="${y(value)+4}" text-anchor="end" class="chart-axis-label">${value}</text>`).join("")}
     <path d="${path("scored")}" class="chart-line"/><path d="${path("conceded")}" class="chart-line conceded-line"/>
     ${points.map((point,index) => `<g><title>${esc(point.description)}</title><circle class="chart-point" cx="${x(index)}" cy="${y(point.scored)}" r="3.5"/><circle class="chart-point conceded-point" cx="${x(index)}" cy="${y(point.conceded)}" r="3.5"/><text x="${x(index)}" y="139" text-anchor="middle" class="chart-label">${esc(point.label)}</text></g>`).join("")}
@@ -4066,15 +4131,15 @@ function teamProgressChart(analysis){
 }
 
 function teamGoalShareMarkup(profile){
-  const total = profile.group.tore;
+  const total = profile.total.tore;
   if (!total) return `<p class="form-note">Noch keine Teamtore vorhanden.</p>`;
   const colors = ["var(--blue)","var(--teal)","var(--gold)","var(--muted)"];
   const shares = profile.scorers.filter(scorer => scorer.goals > 0).map((scorer,index) => ({...scorer,color:colors[index%colors.length]}));
   const remainder = Math.max(0,total-shares.reduce((sum,scorer) => sum+scorer.goals,0));
-  if (remainder) shares.push({name:profile.covered === profile.group.sp ? "Gegnerische Eigentore" : "Weitere Teamtore ohne Zuordnung",goals:remainder,color:"var(--muted)",other:true});
+  if (remainder) shares.push({name:profile.covered === profile.total.sp ? "Gegnerische Eigentore" : "Weitere Teamtore ohne Zuordnung",goals:remainder,color:"var(--muted)",other:true});
   return `<div class="team-contribution-bar" role="img" aria-label="${esc(shares.map(share => share.name+": "+share.goals+" Tore").join(", "))}">${shares.map(share => `<span style="width:${share.goals/total*100}%;background:${share.color}"></span>`).join("")}</div>
     <div class="team-contribution-list">${shares.map(share => `<div><i style="background:${share.color}"></i><span>${share.other ? esc(share.name) : playerLink(share.name,profile.team.name)}</span><strong>${share.goals} Tore <small>${numberDE(share.goals/total*100)} %</small></strong></div>`).join("")}</div>
-    <p class="form-note">Anteil an ${total} Teamtoren · ${profile.covered}/${profile.group.sp} Gruppenspiele mit Torprotokoll. Namen anklicken für das Spielerprofil.</p>`;
+    <p class="form-note">Anteil an ${total} Teamtoren · ${profile.covered}/${profile.total.sp} Spiele mit Torprotokoll. Namen anklicken für das Spielerprofil.</p>`;
 }
 
 function teamAnalysisMarkup(analysis){
@@ -4082,14 +4147,14 @@ function teamAnalysisMarkup(analysis){
   const maximum = Math.max(1,...minuteBuckets.flatMap(bucket => [bucket.scored,bucket.conceded]));
   const recordGame = item => item ? `${item.scored}:${item.conceded} gegen ${esc(item.opponent)}<br>${esc(item.game.datum)}` : "Noch kein Sieg";
   return `<div class="individual-analysis team-analysis">
-    <section class="individual-panel"><h4>Das Torekonto wächst</h4><p>Alle Tore und Gegentore im Verlauf der Vorrunde.</p><div class="team-chart-legend"><span><i></i>Teamtore</span><span class="conceded"><i></i>Gegentore</span></div>${teamProgressChart(analysis)}</section>
+    <section class="individual-panel"><h4>Das Torekonto wächst</h4><p>Alle Tore und Gegentore im Turnierverlauf.</p><div class="team-chart-legend"><span><i></i>Teamtore</span><span class="conceded"><i></i>Gegentore</span></div>${teamProgressChart(analysis)}</section>
     <section class="individual-panel"><h4>Wann fallen die Tore?</h4><p>${timedGoals.length} Teamtreffer und ${timedConceded.length} Gegentreffer aus ${timedMatches} Spielen mit gestoppten Zeiten · ohne Eigentore und Schätzzeiten.</p>${timedMatches ? `<div class="team-chart-legend"><span><i></i>Teamtreffer</span><span class="conceded"><i></i>Gegentreffer</span></div><div class="team-minute-histogram">${minuteBuckets.map(bucket => `<div><span>${bucket.minute}:00–${bucket.minute}:59</span><div><i><b style="width:${bucket.scored/maximum*100}%"></b></i><i class="conceded"><b style="width:${bucket.conceded/maximum*100}%"></b></i></div><strong>${bucket.scored}<small>${bucket.conceded}</small></strong></div>`).join("")}</div>` : `<div class="individual-empty">Für dieses Team sind noch keine gestoppten Torzeiten vorhanden. Schätzzeiten werden hier nicht als Messwerte dargestellt.</div>`}</section>
     </div>
     <section class="individual-panel team-highlights"><h4>Die Team-Highlights</h4><div class="team-highlight-grid">
       <div><span>Größter Sieg</span><strong>${biggestWin ? "+"+(biggestWin.scored-biggestWin.conceded) : "–"}</strong><p>${recordGame(biggestWin)}</p></div>
       <div><span>Bestes Angriffsspiel</span><strong>${bestAttack ? bestAttack.scored+" Tore" : "–"}</strong><p>${bestAttack ? recordGame(bestAttack) : "Noch keine Spiele"}</p></div>
-      <div><span>Längste Siegesserie</span><strong>${bestWins} ${bestWins === 1 ? "Sieg" : "Siege"}</strong><p>Aufeinanderfolgende gewonnene Gruppenspiele.</p></div>
-      <div><span>Zu null gespielt</span><strong>${cleanSheets} ${cleanSheets === 1 ? "Spiel" : "Spiele"}</strong><p>Gruppenspiele ohne Gegentor.</p></div>
+      <div><span>Längste Siegesserie</span><strong>${bestWins} ${bestWins === 1 ? "Sieg" : "Siege"}</strong><p>Aufeinanderfolgende gewonnene Turnierspiele.</p></div>
+      <div><span>Zu null gespielt</span><strong>${cleanSheets} ${cleanSheets === 1 ? "Spiel" : "Spiele"}</strong><p>Turnierspiele ohne Gegentor.</p></div>
       <div><span>Schnellstes eigenes Tor</span><strong>${fastestGoal ? formatSeconds(fastestGoal.goal.seconds) : "–"}</strong><p>${fastestGoal ? `${playerLink(fastestGoal.goal.scorer,profile.team.name)} · ${esc(fastestGoal.game.datum)}<br>Nur gestoppte Torzeiten.` : "Noch keine gestoppte Torzeit vorhanden."}</p></div>
       <div><span>Längste Team-Torserie</span><strong>${bestRun ? bestRun.count+" am Stück" : "–"}</strong><p>${bestRun ? `${esc(bestRun.game.a)} ${bestRun.game.t1}:${bestRun.game.t2} ${esc(bestRun.game.b)}<br>Tore ${bestRun.first.number}–${bestRun.last.number} · ${esc(bestRun.game.datum)}` : "Noch keine gesicherte Torfolge vorhanden."}</p></div>
     </div><p class="profile-footnote">Team-Torserien zählen nur gesicherte Torfolgen innerhalb eines Spiels. Tore beider Mitspieler zählen gemeinsam; ein Gegentor oder Eigentor beendet die Serie. Verteilte Torschützen zählen weiterhin zu den Toranteilen.</p></section>`;
@@ -4098,7 +4163,7 @@ function teamAnalysisMarkup(analysis){
 function profileRankingsData(){
   const key = (name,team) => norm(team)+"|"+norm(name);
   const fastest = new Map(), winners = new Map();
-  SPIELE.filter(game => game.gespielt).forEach(game => {
+  gespielteTurnierspiele().filter(game => game.gespielt).forEach(game => {
     const story = matchStory(game);
     if (!story) return;
     const goals = storyGoals(story);
@@ -4150,9 +4215,9 @@ function profileRankBadges(name,team,kind = "player"){
     add("Schnellstes Tor",data.players,p => p.fastest,false,v => formatSeconds(v)+" Minuten nach Anpfiff");
     add("Dokumentierte Siegtore",data.players,p => p.reliableGames ? p.winningGoals : null,true,v => v+" Siegtore",false);
   } else {
-    add("Offensive",data.teams,t => t.profile.group.sp ? t.profile.group.tore/t.profile.group.sp : null,true,v => numberDE(v)+" Tore pro Gruppenspiel");
-    add("Abwehr",data.teams,t => t.profile.group.sp ? t.profile.group.gegen/t.profile.group.sp : null,false,v => numberDE(v)+" Gegentore pro Gruppenspiel");
-    add("Siegquote",data.teams,t => t.profile.group.sp ? t.profile.group.s/t.profile.group.sp : null,true,v => Math.round(v*100)+" % Siege",false);
+    add("Offensive",data.teams,t => t.profile.total.sp ? t.profile.total.tore/t.profile.total.sp : null,true,v => numberDE(v)+" Tore pro Spiel");
+    add("Abwehr",data.teams,t => t.profile.total.sp ? t.profile.total.gegen/t.profile.total.sp : null,false,v => numberDE(v)+" Gegentore pro Spiel");
+    add("Siegquote",data.teams,t => t.profile.total.sp ? t.profile.total.s/t.profile.total.sp : null,true,v => Math.round(v*100)+" % Siege",false);
     add("Ballerbude",data.teams,t => t.tempo.average,false,v => numberDE(v)+" Sekunden durchschnittliche Wartezeit");
     add("Feuerrate",data.teams,t => t.rate.seconds,false,v => numberDE(v)+" Sekunden");
     add("Kurze Durststrecke",data.teams,t => t.drought.seconds,false,v => formatSeconds(v)+" Minuten ohne eigenen Treffer");
@@ -4188,7 +4253,7 @@ function playerProfileData(name,team){
     const last = allGoals.at(-1);
     if (reliable && scored > conceded && last && last.side === side && !last.ownGoal && norm(last.scorer) === norm(player.name)) winningGoals.push({game:item.game,goal:last});
     return {...item,scored,conceded,ownGoals:own.filter(goal => goal.ownGoal).length,
-      matchIndex:SPIELE.indexOf(item.game),reliable};
+      matchIndex:spielIndex(item.game),reliable};
   });
   const best = [...history].filter(item => item.goals !== null).sort((a,b) => b.goals-a.goals)[0] || null;
   let scoringRun = 0, longestScoringRun = 0;
@@ -4209,7 +4274,7 @@ function playerProfileData(name,team){
 
 function playerProgressChart(player){
   let total = 0;
-  const points = [{value:0,label:"Start",description:"Vor der Vorrunde"},...player.history.map(item => {
+  const points = [{value:0,label:"Start",description:"Vor dem Turnier"},...player.history.map(item => {
     total += item.goals || 0;
     return {value:total,label:item.game.datum.slice(0,5),description:`${item.game.datum} gegen ${item.opponent}: insgesamt ${total} Tore`};
   })];
@@ -4246,7 +4311,7 @@ function openPlayerProfile(name,team){
     <div class="individual-analysis">
       <section class="individual-panel"><div class="individual-panel-head"><h4>Die Formkurve</h4><span class="individual-trend ${player.trend > 0 ? "is-up" : player.trend < 0 ? "is-down" : ""}">${trend} Tore</span></div><p>Letzte zwei Teamspiele im Vergleich zu den beiden davor.</p>${formChart(player.history.map(item => ({value:item.goals,label:item.game.datum.slice(0,5),description:`${item.game.datum} gegen ${item.opponent}`})),"player")}<div class="individual-inline-metrics"><span><strong>${player.lastTwo}</strong> Tore in den letzten 2 Spielen</span><span><strong>${player.longestScoringRun}</strong> Teamspiele in Folge getroffen</span></div></section>
       <section class="individual-panel"><h4>Wie wichtig fürs Team?</h4>${playerShareChart(player)}</section>
-      <section class="individual-panel"><h4>Das Torekonto wächst</h4><p>Alle persönlichen Tore im Verlauf der Vorrunde.</p>${playerProgressChart(player)}</section>
+      <section class="individual-panel"><h4>Das Torekonto wächst</h4><p>Alle persönlichen Tore im Turnierverlauf.</p>${playerProgressChart(player)}</section>
       <section class="individual-panel"><h4>Wann fallen die Tore?</h4><p>${player.timedGoals.length} von ${player.goals} Toren mit gestoppten Zeiten · Schätzzeiten ausgeschlossen.</p>${player.timedGoals.length ? `<div class="minute-histogram">${player.minuteBuckets.map(bucket => `<div><span>${bucket.minute}:00–${bucket.minute}:59</span><i><b style="width:${bucket.count/maxBucket*100}%"></b></i><strong>${bucket.count}</strong></div>`).join("")}</div>` : `<div class="individual-empty">Noch keine gestoppten Torzeiten für diesen Spieler.</div>`}</section>
     </div>
     <section class="individual-panel individual-records"><h4>Feuerrate · Eigene Tore im schnellsten Takt</h4>${fireRateSummaryMarkup(player.fireRate)}</section>
@@ -4265,7 +4330,7 @@ function openFinalfourDetails(view){
   const allPlayers = view === "players-all";
   const isPlayers = view === "players" || allPlayers;
   const allTeams = view === "tempo-all";
-  document.getElementById("finalfour-details-kicker").textContent = allPlayers ? "Alle zehn Teams · Vorrunde" : isPlayers ? "Die acht Spieler im FinalFour · Vorrunde" : allTeams ? "Teamtempo aller zehn Teams · Vorrunde" : "Teamtempo im FinalFour · Vorrunde";
+  document.getElementById("finalfour-details-kicker").textContent = allPlayers ? "Alle zehn Teams · Turnierstand" : isPlayers ? "Die acht Spieler im FinalFour · Turnierstand" : allTeams ? "Teamtempo aller zehn Teams · Turnierstand" : "Teamtempo im FinalFour · Turnierstand";
   document.getElementById("finalfour-details-title").textContent = isPlayers ? "Die Torjäger" : "Ballerbude";
   if (isPlayers) {
     const players = finalfourPlayerData(allPlayers ? TEAMS.map(team => team.name) : undefined);
@@ -4305,7 +4370,7 @@ function renderTeamDetail(name){
   const profile = teamSnapshot(name);
   if (!profile) return;
   const analysis = teamAnalysisData(name);
-  const {team, group, place, games, form, scorers, rating, covered} = profile;
+  const {team, group, total, place, games, form, scorers, rating, covered} = profile;
   const detail = document.getElementById("team-detail");
   if (detail.hidden) teamDetailTrigger = document.activeElement;
   const next = games.find(game => !game.gespielt);
@@ -4323,7 +4388,7 @@ function renderTeamDetail(name){
     const home = norm(game.a) === norm(team.name), opponent = home ? game.b : game.a;
     const scored = home ? game.t1 : game.t2, conceded = home ? game.t2 : game.t1;
     const label = scored > conceded ? "Sieg" : scored < conceded ? "Niederlage" : "Unentschieden";
-    const storyIndex = game.gespielt && matchStory(game) ? SPIELE.indexOf(game) : -1;
+    const storyIndex = game.gespielt && matchStory(game) ? spielIndex(game) : -1;
     const score = game.gespielt ? `${scored}:${conceded}` : "– : –";
     return `<div class="road-game">
       ${logoImg(opponent)}<div><div class="road-game-title">${esc(opponent)}</div><div class="road-game-meta">${esc(game.datum)} · ${esc(game.phase)}</div></div>
@@ -4335,10 +4400,10 @@ function renderTeamDetail(name){
     <div class="profile-kicker"><span class="profile-badge">${qualified ? "FinalFour" : "Vorrunde"} · Platz ${place} in Gruppe ${team.gruppe}</span><span>${rating} Elo</span></div>
     <div class="team-ranking-badges" aria-label="Top-10-Platzierungen des Teams">${profileRankBadgesMarkup(profileRankBadges(null,team.name,"team"))}</div>
     <div class="profile-summary">
-      <div class="profile-stat"><strong>${group.s}/${group.sp}</strong><span>Siege in der Vorrunde</span></div>
-      <div class="profile-stat"><strong>${group.tore}:${group.gegen}</strong><span>Tore in der Vorrunde</span></div>
-      <div class="profile-stat"><strong>${group.sp ? numberDE(group.tore / group.sp) : "–"}</strong><span>Tore pro Gruppenspiel</span></div>
-      <div class="profile-stat"><strong>${group.sp ? numberDE(group.gegen / group.sp) : "–"}</strong><span>Gegentore pro Gruppenspiel</span></div>
+      <div class="profile-stat"><strong>${total.s}/${total.sp}</strong><span>Siege im Turnier</span></div>
+      <div class="profile-stat"><strong>${total.tore}:${total.gegen}</strong><span>Tore im Turnier</span></div>
+      <div class="profile-stat"><strong>${total.sp ? numberDE(total.tore / total.sp) : "–"}</strong><span>Tore pro Spiel</span></div>
+      <div class="profile-stat"><strong>${total.sp ? numberDE(total.gegen / total.sp) : "–"}</strong><span>Gegentore pro Spiel</span></div>
     </div>
     ${next ? `<div class="profile-next"><div><div class="profile-eyebrow">${esc(next.phase)} · Nächster Gegner</div><strong>${esc(nextOpponent)}</strong><small>${esc(knockoutDate(next))}</small></div>${chance ? `<div><b>${prozent(chance.a)}</b><small>Siegchance</small></div>` : ""}</div>` : ""}
     <div class="profile-columns">
@@ -4371,16 +4436,15 @@ function playoffTeam(name,key,side){
 function semiCard(key){
   const match = KO[key], a = koTeam(key,"a"), b = koTeam(key,"b");
   const A = teamSnapshot(a), B = teamSnapshot(b);
-  const game = alleSpiele().find(m => m.phase === match.titel.split(" · ")[0]);
-  const chance = match.gespielt ? gewinnchanceVorSpiel(game) : gewinnchance(a,b);
-  const record = profile => profile ? `<div><strong>${profile.group.s} Siege · ${profile.group.n} Niederlagen</strong><small>${profile.group.tore}:${profile.group.gegen} Tore in der Vorrunde</small><span class="semi-form-label">Form · Tordifferenz</span>${teamFormChart(profile,true)}</div>` : "";
+  const chance = match.gespielt ? null : gewinnchance(a,b);
+  const record = profile => profile ? `<div><strong>${profile.total.s} Siege · ${profile.total.n} Niederlagen</strong><small>${profile.total.tore}:${profile.total.gegen} Tore im Turnier</small><span class="semi-form-label">Form · Tordifferenz</span>${teamFormChart(profile,true)}</div>` : "";
   return `<article class="semifinal-card" data-card-duel="${key}" tabindex="0" aria-label="${esc(match.titel)}. Teamvergleich mit Enter oder Leertaste öffnen.">
     <header class="semi-heading"><h3>${key === "hf1" ? "Halbfinale 1" : "Halbfinale 2"}</h3><span>${match.gespielt ? "Abpfiff" : "Ein Spiel bis zum Finale"}</span></header>
     <div class="semi-date">${esc(knockoutDate(match))}</div>
     <div class="semi-teams">${playoffTeam(a,key,"a")}<span class="semi-versus" aria-hidden="true">VS</span>${playoffTeam(b,key,"b")}</div>
     <div class="semi-records">${record(A)}${record(B)}</div>
     <div class="semi-bottom">${chance ? `<div class="chance-labels"><span><strong>${prozent(chance.a)}</strong></span><span>${match.gespielt ? "Prognose vor dem Spiel" : "Siegchance"}</span><span><strong>${prozent(chance.b)}</strong></span></div><div class="chance-meter" style="--chance:${chance.a * 100}%" aria-hidden="true"><span></span><span></span></div>` : ""}
-      <button class="duel-open" type="button" data-duel="${key}" aria-label="${esc(a)} gegen ${esc(b)}: Teams vergleichen">Das Duell im Vergleich</button></div>
+      <button class="duel-open" type="button" data-duel="${key}" aria-label="${esc(a)} gegen ${esc(b)}: ${match.gespielt ? "Spielbericht und Teamvergleich" : "Teams vergleichen"}">${match.gespielt ? "Spielbericht &amp; Teamvergleich" : "Das Duell im Vergleich"}</button></div>
     </article>`;
 }
 
@@ -4430,24 +4494,68 @@ function renderFinalfourInsights(){
   document.getElementById("finalfour-insights").innerHTML = cards.join("");
 }
 
+function semifinalMatchData(game){
+  const story = matchStory(game);
+  if (!game.gespielt || !story) return null;
+  const goals = storyGoals(story);
+  const sideData = side => {
+    const name = side === "a" ? game.a : game.b, team = byName.get(norm(name));
+    const self = goals.filter(goal => goal.side === side && !goal.ownGoal);
+    const committed = goals.filter(goal => goal.ownGoal && norm(torschuetzeTeam(goal,game)) === norm(name));
+    const gifted = goals.filter(goal => goal.side === side && goal.ownGoal);
+    const timing = teamGoalIntervals(game,story,name);
+    const gaps = self.slice(1).map((goal,index) => goal.seconds-self[index].seconds);
+    const names = [...new Set([team?.p1,team?.p2,...goals.filter(goal => norm(torschuetzeTeam(goal,game)) === norm(name)).map(goal => goal.scorer)].filter(Boolean))];
+    let run = 0, bestRun = 0;
+    goals.forEach(goal => {run = goal.side === side && !goal.ownGoal ? run+1 : 0;bestRun = Math.max(bestRun,run);});
+    return {name,score:side === "a" ? game.t1 : game.t2,selfGoals:self.length,ownGoals:committed.length,giftedGoals:gifted.length,
+      waitAverage:timing ? timing.seconds/timing.intervals.length : null,
+      maxWait:timing ? Math.max(...timing.intervals) : null,fireRate:gaps.length ? Math.min(...gaps) : null,
+      firstGoal:self[0]?.seconds ?? null,bestRun,
+      scorers:names.map(player => ({name:player,goals:self.filter(goal => norm(goal.scorer) === norm(player)).length,
+        ownGoals:committed.filter(goal => norm(goal.scorer) === norm(player)).length})).sort((a,b) => b.goals-a.goals || a.name.localeCompare(b.name,"de"))};
+  };
+  return {game,story,goals,a:sideData("a"),b:sideData("b"),duration:formatStoryDuration(story),
+    totalGoals:goals.length,ownGoals:goals.filter(goal => goal.ownGoal).length};
+}
+
 function openKoComparison(key){
   if (!["hf1","hf2"].includes(key)) return;
   const A = teamSnapshot(koTeam(key,"a")), B = teamSnapshot(koTeam(key,"b"));
   if (!A || !B) return;
   const match = KO[key], game = alleSpiele().find(m => m.phase === match.titel.split(" · ")[0]);
-  const chance = match.gespielt ? gewinnchanceVorSpiel(game) : gewinnchance(A.team.name,B.team.name);
+  const report = semifinalMatchData(game);
+  const chance = match.gespielt ? null : gewinnchance(A.team.name,B.team.name);
   const tempo = ballerbudenDaten();
   const tempoA = tempo.find(team => norm(team.name) === norm(A.team.name));
   const tempoB = tempo.find(team => norm(team.name) === norm(B.team.name));
   const team = p => `<div class="duel-team"><button class="duel-team-main" type="button" data-team="${esc(p.team.name)}" aria-label="Teamprofil ${esc(p.team.name)} öffnen">${logoImg(p.team.name)}<strong>${esc(p.team.name)}</strong></button><small>${playerLink(p.team.p1,p.team.name)} &amp; ${playerLink(p.team.p2,p.team.name)}</small></div>`;
-  const row = (label,a,b,lower = false,display = value => value) => `<div class="duel-row"><strong class="${a !== b && (lower ? a < b : a > b) ? "duel-better" : ""}">${esc(display(a))}</strong><span>${label}</span><strong class="${a !== b && (lower ? b < a : b > a) ? "duel-better" : ""}">${esc(display(b))}</strong></div>`;
-  document.getElementById("duel-title").textContent = `${key === "hf1" ? "Halbfinale 1" : "Halbfinale 2"} · Das Duell`;
-  document.getElementById("duel-body").innerHTML = `<div class="duel-teams">${team(A)}${team(B)}</div>
-    <div class="duel-form-row"><div><strong>Form · Tordifferenz</strong>${teamFormChart(A,true)}</div><div><strong>Form · Tordifferenz</strong>${teamFormChart(B,true)}</div></div>
-    ${row("Punkte",A.group.pkt,B.group.pkt)}${row("Siege",A.group.s,B.group.s)}${row("Erzielte Tore",A.group.tore,B.group.tore)}${row("Gegentore",A.group.gegen,B.group.gegen,true)}${row("Tore pro Spiel",A.group.sp ? A.group.tore/A.group.sp : 0,B.group.sp ? B.group.tore/B.group.sp : 0,false,numberDE)}${Number.isFinite(tempoA?.average) && Number.isFinite(tempoB?.average) ? row("Ø Tor-Wartezeit",tempoA.average,tempoB.average,true,value => numberDE(value)+" s") : ""}${row("Elo aktuell",A.rating,B.rating)}
-    ${chance ? `<div class="chance-meter" style="--chance:${chance.a * 100}%" aria-hidden="true"><span></span><span></span></div><div class="chance-labels"><strong>${prozent(chance.a)}</strong><span>${match.gespielt ? "Prognose vor dem Halbfinale" : "Siegchance"}</span><strong>${prozent(chance.b)}</strong></div>` : ""}
-    <p class="profile-footnote">Punkte, Siege und Tore stammen aus der Vorrunde. Die Prognose berücksichtigt alle gespielten Partien, Gegnerstärke und Torabstand. Die Tor-Wartezeit zählt ab Anpfiff und bei Bedarf bis Abpfiff, ohne Eigentore und inklusive ergänzter Schätzzeiten. Die vollständige Rechnung steht im Teamprofil. Blau markiert den besseren Wert. Teamlogo anklicken für das vollständige Profil.</p>`;
-  document.getElementById("ko-comparison").showModal();
+  const row = (label,a,b,lower = false,display = value => value) => {
+    const comparable = Number.isFinite(a) && Number.isFinite(b), format = value => Number.isFinite(value) ? esc(display(value)) : "–";
+    return `<div class="duel-row"><strong class="${comparable && a !== b && (lower ? a < b : a > b) ? "duel-better" : ""}">${format(a)}</strong><span>${label}</span><strong class="${comparable && a !== b && (lower ? b < a : b > a) ? "duel-better" : ""}">${format(b)}</strong></div>`;
+  };
+  const scorerCard = side => `<div class="duel-scorer-card"><h5>${esc(side.name)}</h5>${side.scorers.map(scorer => `<div><span>${playerLink(scorer.name,side.name)}${scorer.ownGoals ? `<small>${scorer.ownGoals} ${scorer.ownGoals === 1 ? "Eigentor" : "Eigentore"}</small>` : ""}</span><strong>${scorer.goals} ${scorer.goals === 1 ? "Tor" : "Tore"}</strong></div>`).join("")}</div>`;
+  const rateA = fireRateData(A.team.name), rateB = fireRateData(B.team.name);
+  const droughtA = goalDroughtData(A.team.name), droughtB = goalDroughtData(B.team.name);
+  document.getElementById("duel-title").textContent = `${key === "hf1" ? "Halbfinale 1" : "Halbfinale 2"} · ${match.gespielt ? "Spielbericht" : "Vorschau"}`;
+  document.getElementById("duel-kicker").textContent = match.gespielt ? "Abpfiff · Spielbericht & aktueller Turnierstand" : "Nächstes Duell · aktueller Turnierstand";
+  document.getElementById("duel-body").innerHTML = `<div class="duel-teams with-score">${team(A)}<div class="duel-scoreboard"><strong>${match.gespielt ? match.t1+" : "+match.t2 : "– : –"}</strong><span>${match.gespielt ? "Endstand" : "Noch nicht gespielt"}</span><small>${esc(knockoutDate(match))}</small>${report?.duration ? `<small>Spieldauer ${report.duration}</small>` : ""}</div>${team(B)}</div>
+    ${report ? `<section class="duel-report"><div class="duel-section-head"><h4>Tor für Tor</h4><span>${report.totalGoals} Tore · ${report.ownGoals} Eigentore</span></div>${matchTimelineMarkup(game,report.story,"duel-story")}
+      <div class="duel-section-head"><h4>Statistiken dieses Halbfinales</h4><span>Nur diese Partie</span></div>
+      ${row("Erzielte Tore",report.a.score,report.b.score)}${row("Selbst erzielt",report.a.selfGoals,report.b.selfGoals)}${row("Tore aus gegnerischen Eigentoren",report.a.giftedGoals,report.b.giftedGoals)}${row("Eigentore begangen",report.a.ownGoals,report.b.ownGoals,true)}
+      ${row("Ø Tor-Wartezeit im Spiel",report.a.waitAverage,report.b.waitAverage,true,value => numberDE(value)+" s")}${row("Feuerrate im Spiel",report.a.fireRate,report.b.fireRate,true,value => numberDE(value)+" s")}${row("Längste Wartezeit im Spiel",report.a.maxWait,report.b.maxWait,true,value => numberDE(value)+" s")}${row("Längste Team-Torserie",report.a.bestRun,report.b.bestRun)}
+      <div class="duel-match-scorers">${scorerCard(report.a)}${scorerCard(report.b)}</div>
+      <p class="profile-footnote">Tor-Wartezeiten zählen ab Anpfiff und bei Bedarf bis Abpfiff; Eigentore sind keine selbst erzielten Treffer. Feuerrate: kürzester Abstand zwischen zwei eigenen Toren in dieser Partie. Spieler anklicken für ihre vollständigen Profile.</p></section>` : `<div class="duel-empty-report">${match.gespielt ? "Für diese Partie ist noch kein Torprotokoll hinterlegt." : "Dieses Halbfinale steht noch aus. Ergebnis, Tor-Zeitstrahl und Spielstatistiken erscheinen nach dem Spiel."}</div>`}
+    <section class="duel-current-teams"><div class="duel-section-head"><h4>Aktuelle Teamstatistiken</h4><span>${match.gespielt ? "Inklusive dieses Halbfinales" : "Aktueller Turnierstand"}</span></div>
+      <div class="duel-form-row"><div><strong>Form · Tordifferenz</strong>${teamFormChart(A,true)}</div><div><strong>Form · Tordifferenz</strong>${teamFormChart(B,true)}</div></div>
+      ${row("Spiele im Turnier",A.total.sp,B.total.sp)}${row("Siege",A.total.s,B.total.s)}${row("Erzielte Tore gesamt",A.total.tore,B.total.tore)}${row("Gegentore gesamt",A.total.gegen,B.total.gegen,true)}${row("Tore pro Spiel",A.total.sp ? A.total.tore/A.total.sp : null,B.total.sp ? B.total.tore/B.total.sp : null,false,numberDE)}${row("Gegentore pro Spiel",A.total.sp ? A.total.gegen/A.total.sp : null,B.total.sp ? B.total.gegen/B.total.sp : null,true,numberDE)}
+      ${row("Ø Tor-Wartezeit gesamt",tempoA?.average,tempoB?.average,true,value => numberDE(value)+" s")}${row("Feuerrate gesamt",rateA.seconds,rateB.seconds,true,value => numberDE(value)+" s")}${row("Längste Durststrecke",droughtA.seconds,droughtB.seconds,true,value => formatSeconds(value)+" Min.")}${row("Elo aktuell",A.rating,B.rating)}
+      ${chance ? `<div class="chance-meter" style="--chance:${chance.a * 100}%" aria-hidden="true"><span></span><span></span></div><div class="chance-labels"><strong>${prozent(chance.a)}</strong><span>Siegchance</span><strong>${prozent(chance.b)}</strong></div>` : ""}
+      <p class="profile-footnote">Aktuelle Gesamtwerte aus Gruppen- und K.-o.-Spielen. Wartezeiten, Feuerrate und Durststrecke berücksichtigen auch die gekennzeichneten Schätzzeiten und bei Feuerrate und Durststrecke die reine Spielzeit über Spielgrenzen hinweg. Blau markiert den besseren Wert. Teamlogo anklicken für das vollständige Profil.</p></section>`;
+  if (report) bindMatchTimeline(game,report.story,"duel-story");
+  const dialog = document.getElementById("ko-comparison");
+  if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
 }
 
 function renderSpielplan(){
@@ -4455,7 +4563,7 @@ function renderSpielplan(){
 
   document.getElementById("spielplan").innerHTML = all.map(m => {
     const story = matchStory(m);
-    const storyIndex = story ? SPIELE.indexOf(m) : -1;
+    const storyIndex = story ? spielIndex(m) : -1;
     const duration = story && story.duration ? `${formatStoryDuration(story)} · ` : "";
     const cls = (x,y) => m.gespielt ? (x > y ? "win" : x < y ? "lose" : "") : "";
     const prediction = !m.gespielt && byName.has(norm(m.a)) && byName.has(norm(m.b)) ? prognoseMarkup(m.a,m.b) : "";
