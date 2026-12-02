@@ -342,6 +342,7 @@
   .stat-name{margin-top:8px;color:var(--ink);font-size:15px;font-weight:620;letter-spacing:-.01em}
   .stat-meta{margin-top:6px;color:var(--muted);font-size:12px;line-height:1.5}
   .stats-lists{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:18px;margin-top:18px}
+  @media(min-width:1200px){.stats-lists{grid-template-columns:repeat(4,minmax(0,1fr))}.stats-lists .rank-row{gap:8px}.stats-lists .rank-name{font-size:14px}}
   .rank-card{padding:22px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
   .rank-head{color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.17em;text-transform:uppercase}
   .rank-sub{margin-top:6px;color:var(--muted);font-size:12px}
@@ -3375,6 +3376,11 @@ function mvpVergleich(a,b){
     anteilB-anteilA || (b.tore ?? b.goals)-(a.tore ?? a.goals);
 }
 
+function eigentorVergleich(a,b){
+  const julia = entry => entry.name === "Julia" && norm(entry.team) === norm("RosaSee") ? 1 : 0;
+  return (b.eigentore ?? b.own)-(a.eigentore ?? a.own) || julia(b)-julia(a);
+}
+
 function statistikDaten(){
   const gespielt = gespielteTurnierspiele();
   const events = [];
@@ -3422,7 +3428,7 @@ function statistikDaten(){
   const torschuetzen = alleSpieler.filter(s => s.tore > 0)
     .sort((x,y) => y.tore - x.tore || x.name.localeCompare(y.name,"de")).slice(0,3);
   const pechvogel = alleSpieler.filter(s => s.eigentore > 0)
-    .sort((x,y) => y.eigentore - x.eigentore)[0] || null;
+    .sort(eigentorVergleich)[0] || null;
 
   const teamTore = new Map();
   events.forEach(({goal, spiel}) => {
@@ -3507,6 +3513,7 @@ function rankCard(titel, untertitel, eintraege, extraClass = ""){
 function renderStatistiken(){
   const s = statistikDaten();
   const tempoTeams = ballerbudenDaten(TEAMS.map(team => team.name));
+  const tempoPlayers = spielerBallerbudenDaten();
   const droughts = droughtRankings();
   const fireRates = fireRateRankings();
   const spielName = m => `${m.a} ${m.t1}:${m.t2} ${m.b}`;
@@ -3611,6 +3618,7 @@ function renderStatistiken(){
     "Fehlende Torzeiten wurden mit 27 Sekunden pro Tor ergänzt und in den Spieldetails als geschätzt markiert. Schnellstes Tor und allgemeine Torabstände verwenden vorhandene Torzeiten mit gemeldeter Spieldauer. Ballerbude, Durststrecke und Feuerrate berücksichtigen auch ergänzte Schätzzeiten.";
   document.getElementById("stats-grid").innerHTML = karten.join("");
   const fastestTempo = tempoTeams.find(team => Number.isFinite(team.average) && team.average > 0)?.average || 1;
+  const fastestPlayerTempo = tempoPlayers.find(player => Number.isFinite(player.average) && player.average > 0)?.average || 1;
   document.getElementById("stats-lists").innerHTML =
     rankCard("Top-Torschützen", "Alle gespielten Partien",
       s.torschuetzen.map(e => ({name:e.name, team:e.team, wert:e.tore, anzeige:e.tore + " Tore"}))) +
@@ -3619,6 +3627,10 @@ function renderStatistiken(){
     rankCard("MVP-Wertung", "Anteil an allen Toren des eigenen Teams (ab 5 Toren)",
       s.mvp.map(e => ({name:e.name, team:e.team, wert:e.anteil,
                        anzeige:Math.round(e.anteil * 100) + " %"}))) +
+    rankCard("Ballerbude · Spieler", "Ø persönliche Tor-Wartezeit · kürzer ist besser · inklusive Schätzzeiten",
+      tempoPlayers.slice(0,3).map(player => ({name:player.name,team:player.team,
+        wert:player.average > 0 ? fastestPlayerTempo/player.average : 0,
+        anzeige:player.average === null ? "–" : numberDE(player.average) + " s"}))) +
     rankCard("Ballerbude", "Alle " + TEAMS.length + " Teams · Ø Wartezeit von Anpfiff bis Abpfiff · kürzer ist besser · inklusive Schätzzeiten",
       tempoTeams.map(team => ({name:team.name,team:team.name,meta:"Gruppe " + byName.get(norm(team.name)).gruppe,
         wert:team.average > 0 ? fastestTempo/team.average : 0,
@@ -3669,10 +3681,12 @@ function statistikRanglisten(){
     "Topfavorit":TEAMS.map(t=>({t,r:Math.round(ratings.get(norm(t.name)))})).sort((a,b)=>b.r-a.r).map(e=>entry(e.r+" Elo",e.t.name,e.t.p1+" & "+e.t.p2)),
     "Längste Siegesserie":TEAMS.map(t=>({t,n:best.get(t.name)||0})).sort((a,b)=>b.n-a.n).map(e=>entry(e.n+" Siege",e.t.name,e.t.p1+" & "+e.t.p2)),
     "Beste Abwehr":[...defense.values()].filter(e=>e.games>=2).sort((a,b)=>a.conceded/a.games-b.conceded/b.games).map(e=>entry((e.conceded/e.games).toFixed(1).replace(".",",")+" Gegentore",e.team,"Schnitt aus "+e.games+" Spielen · ab 2 Spielen")),
-    "Pechvogel":people.filter(e=>e.own>0).sort((a,b)=>b.own-a.own).map(e=>entry(e.own+(e.own===1?" Eigentor":" Eigentore"),e.name,e.team,{name:e.name,team:e.team})),
+    "Pechvogel":people.filter(e=>e.own>0).sort(eigentorVergleich).map(e=>entry(e.own+(e.own===1?" Eigentor":" Eigentore"),e.name,e.team,{name:e.name,team:e.team})),
     "Top-Torschützen":people.filter(e=>e.goals>0).sort((a,b)=>b.goals-a.goals||a.name.localeCompare(b.name,"de")).map(e=>entry(e.goals+" Tore",e.name,e.team,{name:e.name,team:e.team})),
     "Offensivstärkste Verteidiger":offensivVerteidiger(people.map(e=>({...e,tore:e.goals}))).map(e=>entry(e.tore+" Tore",e.name,e.team,{name:e.name,team:e.team})),
     "MVP-Wertung":people.filter(e=>e.goals>=5).map(e=>({...e,share:e.goals/totals.get(e.team)})).sort(mvpVergleich).map(e=>entry(Math.round(e.share*100)+" %",e.name,e.team+" · ab 5 Toren",{name:e.name,team:e.team})),
+    "Ballerbude · Spieler":spielerBallerbudenDaten().map(player=>entry(player.average === null ? "–" : numberDE(player.average)+" s",player.name,player.team+" · Kürzer ist besser",{name:player.name,team:player.team},
+      `${player.matches.length} Teamspiele · ${player.goals} eigene Tore · ${numberDE(player.seconds)} Sekunden ÷ ${player.intervals} Warteabschnitte${player.estimatedMatches ? ` · ${player.estimatedMatches} Spiele mit Schätzwerten` : ""}. Anpfiff bis zum ersten eigenen Tor, zwischen eigenen Toren und bis zum Abpfiff, sofern das letzte eigene Tor das Spiel nicht beendet. Ohne eigenes Tor zählt die gesamte Spieldauer. Eigentore zählen nicht. Grundlage ist die Teamspielzeit; fehlende Torzeiten sind mit 27 Sekunden pro Tor ergänzt. Gastspieler sind nicht eingeordnet.`)),
     "Durststrecke · Teams":droughts.teams.map(record=>entry(formatSeconds(record.drought.seconds)+" Min.",record.name,"Kürzer ist besser · Spielübergreifend · reine Spielzeit",null,droughtDescription(record.drought))),
     "Durststrecke · Spieler":droughts.players.map(record=>entry(formatSeconds(record.drought.seconds)+" Min.",record.name,record.team+" · Kürzer ist besser · Teamspielzeit",{name:record.name,team:record.team},droughtDescription(record.drought))),
     "Feuerrate · Teams":fireRates.teams.map(record=>entry((record.rate.estimated ? "ca. " : "")+numberDE(record.rate.seconds)+" s",record.name,"Kürzester eigener Torabstand · auch spielübergreifend",null,fireRateDescription(record.rate))),
@@ -3856,12 +3870,13 @@ function teamFormChart(profile,compact = false){
 
 // Zwischen eigenen Treffern dürfen Tore des Gegners liegen; Eigentore zählen nicht als eigene Treffer.
 // Fehlende Torzeiten sind im Datensatz mit 27 Sekunden je Tor ergänzt und bleiben gekennzeichnet.
-function teamGoalIntervals(game,story,name){
+function teamGoalIntervals(game,story,name,playerName = null){
   if (!story) return null;
   const side = norm(game.a) === norm(name) ? "a" : "b";
   const allGoals = storyGoals(story);
   if (!allGoals.length || !allGoals.every(goal => Number.isFinite(goal.seconds))) return null;
-  const goals = allGoals.filter(goal => goal.side === side && !goal.ownGoal);
+  const goals = allGoals.filter(goal => goal.side === side && !goal.ownGoal &&
+    (!playerName || norm(goal.scorer) === norm(playerName)));
   const durationSeconds = Number.isFinite(story.duration) && story.duration > 0 ? story.duration*60 : allGoals.at(-1).seconds;
   if (!Number.isFinite(durationSeconds) || durationSeconds <= 0) return null;
   const periods = [];
@@ -4006,6 +4021,20 @@ function ballerbudenDaten(names = finalfourNames()){
     return {name,matches,intervals,seconds,average:intervals ? seconds/intervals : null,
       estimatedMatches:matches.filter(match => match.estimated).length};
   }).sort((a,b) => (a.average ?? Infinity)-(b.average ?? Infinity) || a.name.localeCompare(b.name,"de"));
+}
+
+function spielerBallerbudenDaten(){
+  const games = gespielteTurnierspiele();
+  return TEAMS.flatMap(team => [team.p1,team.p2].map(name => {
+    const matches = games.filter(game => [norm(game.a),norm(game.b)].includes(norm(team.name)))
+      .map(game => teamGoalIntervals(game,matchStory(game),team.name,name)).filter(Boolean);
+    const intervals = matches.reduce((sum,match) => sum+match.intervals.length,0);
+    const seconds = matches.reduce((sum,match) => sum+match.seconds,0);
+    return {name,team:team.name,matches,intervals,seconds,
+      goals:matches.reduce((sum,match) => sum+match.ownGoalCount,0),
+      average:intervals ? seconds/intervals : null,
+      estimatedMatches:matches.filter(match => match.estimated).length};
+  })).sort((a,b) => (a.average ?? Infinity)-(b.average ?? Infinity) || a.name.localeCompare(b.name,"de") || a.team.localeCompare(b.team,"de"));
 }
 
 function tempoBreakdownMarkup(team){
