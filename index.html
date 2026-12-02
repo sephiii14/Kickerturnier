@@ -3506,6 +3506,7 @@ function rankCard(titel, untertitel, eintraege, extraClass = ""){
 
 function renderStatistiken(){
   const s = statistikDaten();
+  const tempoTeams = ballerbudenDaten(TEAMS.map(team => team.name));
   const droughts = droughtRankings();
   const fireRates = fireRateRankings();
   const spielName = m => `${m.a} ${m.t1}:${m.t2} ${m.b}`;
@@ -3543,10 +3544,11 @@ function renderStatistiken(){
       name:spielName(s.torreichstes.spiel), meta:s.torreichstes.spiel.datum,
       teams:spielTeams(s.torreichstes.spiel)}));
   }
-  if (s.knappstes) {
-    karten.push(statCard({icon:"⚖️", label:"Knappstes Spiel",
-      wert:s.knappstes.abstand + " Tor Unterschied", name:spielName(s.knappstes.spiel),
-      meta:s.knappstes.spiel.datum, teams:spielTeams(s.knappstes.spiel)}));
+  if (Number.isFinite(tempoTeams[0]?.average)) {
+    const fastest = tempoTeams[0];
+    karten.push(statCard({icon:"⚽", label:"Ballerbude",
+      wert:numberDE(fastest.average) + " s Ø Wartezeit", name:fastest.name,
+      meta:"Alle " + TEAMS.length + " Mannschaften · Anpfiff bis Abpfiff · inklusive Schätzzeiten", teams:[fastest.name]}));
   }
   if (s.deutlichstes) {
     karten.push(statCard({icon:"💥", label:"Deutlichstes Spiel", wert:"+" + s.deutlichstes.abstand + " Tore",
@@ -3579,12 +3581,12 @@ function renderStatistiken(){
   if (droughts.teams[0]) {
     const record = droughts.teams[0];
     karten.push(statCard({icon:"🏜️",label:"Durststrecke · Teams",wert:formatSeconds(record.drought.seconds)+" Min.",
-      name:record.name,meta:"Spielübergreifende Spielzeit · inklusive Schätzzeiten",teams:[record.team]}));
+      name:record.name,meta:"Kürzer ist besser · Spielübergreifend · inklusive Schätzzeiten",teams:[record.team]}));
   }
   if (droughts.players[0]) {
     const record = droughts.players[0];
     karten.push(statCard({icon:"⌛",label:"Durststrecke · Spieler",wert:formatSeconds(record.drought.seconds)+" Min.",
-      name:record.name,meta:record.team+" · Spielübergreifende Teamspielzeit",teams:[record.team]}));
+      name:record.name,meta:record.team+" · Kürzer ist besser · Teamspielzeit",teams:[record.team]}));
   }
 
   if (fireRates.teams[0]) {
@@ -3608,7 +3610,6 @@ function renderStatistiken(){
     estimated + " Torfolgen nachträglich verteilt. Diese Tore zählen für Torschützen und MVP. " +
     "Fehlende Torzeiten wurden mit 27 Sekunden pro Tor ergänzt und in den Spieldetails als geschätzt markiert. Schnellstes Tor und allgemeine Torabstände verwenden vorhandene Torzeiten mit gemeldeter Spieldauer. Ballerbude, Durststrecke und Feuerrate berücksichtigen auch ergänzte Schätzzeiten.";
   document.getElementById("stats-grid").innerHTML = karten.join("");
-  const tempoTeams = ballerbudenDaten(TEAMS.map(team => team.name));
   const fastestTempo = tempoTeams.find(team => Number.isFinite(team.average) && team.average > 0)?.average || 1;
   document.getElementById("stats-lists").innerHTML =
     rankCard("Top-Torschützen", "Alle gespielten Partien",
@@ -3672,8 +3673,8 @@ function statistikRanglisten(){
     "Top-Torschützen":people.filter(e=>e.goals>0).sort((a,b)=>b.goals-a.goals||a.name.localeCompare(b.name,"de")).map(e=>entry(e.goals+" Tore",e.name,e.team,{name:e.name,team:e.team})),
     "Offensivstärkste Verteidiger":offensivVerteidiger(people.map(e=>({...e,tore:e.goals}))).map(e=>entry(e.tore+" Tore",e.name,e.team,{name:e.name,team:e.team})),
     "MVP-Wertung":people.filter(e=>e.goals>=5).map(e=>({...e,share:e.goals/totals.get(e.team)})).sort(mvpVergleich).map(e=>entry(Math.round(e.share*100)+" %",e.name,e.team+" · ab 5 Toren",{name:e.name,team:e.team})),
-    "Durststrecke · Teams":droughts.teams.map(record=>entry(formatSeconds(record.drought.seconds)+" Min.",record.name,"Spielübergreifend · reine Spielzeit",null,droughtDescription(record.drought))),
-    "Durststrecke · Spieler":droughts.players.map(record=>entry(formatSeconds(record.drought.seconds)+" Min.",record.name,record.team+" · Teamspielzeit",{name:record.name,team:record.team},droughtDescription(record.drought))),
+    "Durststrecke · Teams":droughts.teams.map(record=>entry(formatSeconds(record.drought.seconds)+" Min.",record.name,"Kürzer ist besser · Spielübergreifend · reine Spielzeit",null,droughtDescription(record.drought))),
+    "Durststrecke · Spieler":droughts.players.map(record=>entry(formatSeconds(record.drought.seconds)+" Min.",record.name,record.team+" · Kürzer ist besser · Teamspielzeit",{name:record.name,team:record.team},droughtDescription(record.drought))),
     "Feuerrate · Teams":fireRates.teams.map(record=>entry((record.rate.estimated ? "ca. " : "")+numberDE(record.rate.seconds)+" s",record.name,"Kürzester eigener Torabstand · auch spielübergreifend",null,fireRateDescription(record.rate))),
     "Feuerrate · Spieler":fireRates.players.map(record=>entry((record.rate.estimated ? "ca. " : "")+numberDE(record.rate.seconds)+" s",record.name,record.team+" · Kürzester eigener Torabstand",{name:record.name,team:record.team},fireRateDescription(record.rate)))
   };
@@ -3922,7 +3923,7 @@ function goalDroughtData(teamName,playerName = null){
 }
 
 function droughtRankings(){
-  const compare = (a,b) => (b.drought.seconds ?? -1)-(a.drought.seconds ?? -1) || a.name.localeCompare(b.name,"de") || a.team.localeCompare(b.team,"de");
+  const compare = (a,b) => (a.drought.seconds ?? Infinity)-(b.drought.seconds ?? Infinity) || a.name.localeCompare(b.name,"de") || a.team.localeCompare(b.team,"de");
   return {
     teams:TEAMS.map(team => ({name:team.name,team:team.name,drought:goalDroughtData(team.name)})).filter(entry => entry.drought.seconds !== null).sort(compare),
     players:finalfourPlayerData(TEAMS.map(team => team.name)).map(player => ({name:player.name,team:player.team,drought:goalDroughtData(player.team,player.name)})).filter(entry => entry.drought.seconds !== null).sort(compare)
