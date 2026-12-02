@@ -858,6 +858,11 @@
   .ranking-logo-link:hover{outline:1px solid var(--blue);outline-offset:2px}
   .ranking-extra{font-size:12px;color:var(--muted);line-height:1.7;margin:8px 0 0}
   .ranking-detail{font-size:12px;line-height:1.8;color:var(--muted);border-left:2px solid var(--line);padding-left:10px;margin:9px 0 0}
+  .gwg-games{display:grid;gap:8px;margin-top:10px;font-size:11px;line-height:1.6;color:var(--muted)}
+  .gwg-game{padding-left:10px;border-left:2px solid var(--line)}
+  .gwg-game button{padding:0;border:0;background:none;color:var(--blue-ink);font:inherit;text-align:left;cursor:pointer}
+  .gwg-game button:hover{text-decoration:underline}
+  .gwg-game>span{display:block}
   @media(max-width:620px){
     .drought-summary{grid-template-columns:1fr;gap:18px}.drought-value>strong{font-size:32px}.drought-range{padding-left:12px}
     .stats-dialog-list{padding-inline:15px}.stats-dialog-row{grid-template-columns:22px 55px minmax(0,1fr);gap:9px;font-size:13px}.ranking-logo-link img{width:25px;height:25px}.ranking-logos{gap:4px}.ranking-extra,.ranking-detail{font-size:11px}
@@ -3027,11 +3032,44 @@ function storyGoals(story){
   return goals;
 }
 
+function gameWinningGoal(game,story = matchStory(game)){
+  if (!story) return null;
+  const side = game.t1 > game.t2 ? "a" : game.t2 > game.t1 ? "b" : null;
+  if (!side) return null;
+  const goals = storyGoals(story), target = Math.min(game.t1,game.t2)+1;
+  const index = goals.findIndex(goal => goal.side === side && (side === "a" ? goal.a : goal.b) === target);
+  if (index < 0) return null;
+  const goal = goals[index], creditedGoal = goal.ownGoal ? goals[index-1] : goal;
+  return {game,goal,creditedGoal,team:creditedGoal ? torschuetzeTeam(creditedGoal,game) : null,
+    estimated:Boolean(story.estimated || story.sequenceEstimated),
+    timeEstimated:Boolean(story.timesEstimated || story.estimated || story.sequenceEstimated || typeof goal.minute === "number"),ownGoalFallback:goal.ownGoal};
+}
+
+function gameWinningGoalRankings(){
+  const players = new Map(finalfourPlayerData(TEAMS.map(team => team.name)).map(player =>
+    [norm(player.team)+"|"+norm(player.name),{name:player.name,team:player.team,count:0,estimated:0,matches:[]}]));
+  gespielteTurnierspiele().forEach(game => {
+    const event = gameWinningGoal(game);
+    if (!event?.creditedGoal) return;
+    const key = norm(event.team)+"|"+norm(event.creditedGoal.scorer);
+    const player = players.get(key);
+    if (!player) return;
+    player.count++;player.estimated += Number(event.estimated);player.matches.push(event);
+  });
+  return [...players.values()].sort((a,b) => b.count-a.count || a.name.localeCompare(b.name,"de") || a.team.localeCompare(b.team,"de"));
+}
+
+function winningGoalMatchesMarkup(events){
+  if (!events?.length) return "";
+  return `<div class="gwg-games">${events.map(event => `<div class="gwg-game"><button type="button" data-match="${spielIndex(event.game)}">${esc(event.game.a)} ${event.game.t1}:${event.game.t2} ${esc(event.game.b)}</button>
+    <span>${esc(event.game.datum.split(" ")[0])} · GWG zum ${event.goal.a}:${event.goal.b} · Tor ${event.goal.number}${event.goal.timeLabel ? ` · ${event.timeEstimated ? "ca. " : ""}${esc(event.goal.timeLabel)} Min.` : ""}${event.estimated ? " · Torfolge geschätzt" : ""}</span>
+    ${event.ownGoalFallback ? `<span>Eigentor von ${esc(event.goal.scorer)} → ${esc(event.creditedGoal.scorer)}: vorheriger Treffer zum ${event.creditedGoal.a}:${event.creditedGoal.b}${event.creditedGoal.timeLabel ? ` (${event.timeEstimated ? "ca. " : ""}${esc(event.creditedGoal.timeLabel)} Min.)` : ""}</span>` : ""}</div>`).join("")}</div>`;
+}
+
 function matchTimelineMarkup(spiel,story,prefix){
-  const goals = storyGoals(story), last = goals.at(-1);
-  const winningSide = spiel.t1 > spiel.t2 ? "a" : spiel.t2 > spiel.t1 ? "b" : null;
+  const goals = storyGoals(story), winningEvent = gameWinningGoal(spiel,story);
   const duration = formatStoryDuration(story);
-  const winning = goal => goal === last && goal.side === winningSide && goal.a === spiel.t1 && goal.b === spiel.t2;
+  const winning = goal => goal.number === winningEvent?.goal.number;
   return `<section class="match-timeline" id="${prefix}-timeline" aria-label="Tor-Zeitstrahl">
     <div class="story-legend"><span class="story-home">↑ ${esc(spiel.a)}</span><span class="story-away">${esc(spiel.b)} ↓</span></div>
     ${story.estimated || story.sequenceEstimated ? `<p class="story-hint">Die Zuordnung der Torschützen zur Torfolge ist nachträglich verteilt.</p>` : ""}
@@ -3040,7 +3078,7 @@ function matchTimelineMarkup(spiel,story,prefix){
     <div class="story-scroll" role="region" aria-label="Vollständiger Torverlauf">
       <div class="story-track">${goals.map((goal,index) => `
         <button type="button" class="story-goal ${goal.side === "b" ? "away" : ""} ${winning(goal) ? "winner" : ""}" style="left:${goal.position}%" data-goal="${index}" aria-pressed="false"
-          aria-label="${goal.number}. Tor: ${esc(goal.scorer)}${goal.ownGoal ? " (Eigentor)" : ""}, ${goal.a} zu ${goal.b}${goal.timeLabel ? ", "+goal.timeLabel : ""}${winning(goal) ? ", Siegtor" : ""}">
+          aria-label="${goal.number}. Tor: ${esc(goal.scorer)}${goal.ownGoal ? " (Eigentor)" : ""}, ${goal.a} zu ${goal.b}${goal.timeLabel ? ", "+goal.timeLabel : ""}${winning(goal) ? ", Game-Winning-Goal" : ""}">
           <span class="story-scorer">${esc(goal.scorer)}${goal.ownGoal ? " (Eigentor)" : ""}</span><span class="story-goal-score">${goal.a}:${goal.b}${goal.timeLabel ? `<span class="story-goal-minute">${goal.timeLabel}</span>` : ""}</span><span class="story-ball" aria-hidden="true">⚽</span>
         </button>`).join("")}</div>
     </div>
@@ -3051,13 +3089,13 @@ function matchTimelineMarkup(spiel,story,prefix){
 function bindMatchTimeline(spiel,story,prefix){
   const root = document.getElementById(prefix+"-timeline");
   if (!root) return;
-  const goals = storyGoals(story), buttons = root.querySelectorAll("[data-goal]");
+  const goals = storyGoals(story), buttons = root.querySelectorAll("[data-goal]"), winningEvent = gameWinningGoal(spiel,story);
   const select = index => {
     const goal = goals[index];
     if (!goal) return;
     buttons.forEach(button => button.setAttribute("aria-pressed",Number(button.dataset.goal) === index ? "true" : "false"));
-    const last = goals.at(-1), isWinner = goal === last && ((spiel.t1 > spiel.t2 && goal.side === "a") || (spiel.t2 > spiel.t1 && goal.side === "b"));
-    document.getElementById(prefix+"-selection").innerHTML = `<strong>${goal.a} : ${goal.b}</strong>${playerLink(goal.scorer,torschuetzeTeam(goal,spiel))}${goal.ownGoal ? " (Eigentor)" : ""}<span> · ${esc(goal.side === "a" ? spiel.a : spiel.b)} · ${goal.number}. Tor${goal.timeLabel ? " · "+esc(goal.timeLabel) : ""}${isWinner ? " · Siegtor!" : ""}</span>`;
+    const isWinner = goal.number === winningEvent?.goal.number;
+    document.getElementById(prefix+"-selection").innerHTML = `<strong>${goal.a} : ${goal.b}</strong>${playerLink(goal.scorer,torschuetzeTeam(goal,spiel))}${goal.ownGoal ? " (Eigentor)" : ""}<span> · ${esc(goal.side === "a" ? spiel.a : spiel.b)} · ${goal.number}. Tor${goal.timeLabel ? " · "+esc(goal.timeLabel) : ""}${isWinner ? " · Game-Winning-Goal"+(winningEvent.ownGoalFallback && winningEvent.creditedGoal ? " · gewertet für "+esc(winningEvent.creditedGoal.scorer) : "") : ""}</span>`;
   };
   buttons.forEach(button => button.addEventListener("click",() => select(Number(button.dataset.goal))));
   select(0);
@@ -3514,6 +3552,7 @@ function renderStatistiken(){
   const s = statistikDaten();
   const tempoTeams = ballerbudenDaten(TEAMS.map(team => team.name));
   const tempoPlayers = spielerBallerbudenDaten();
+  const winningPlayers = gameWinningGoalRankings();
   const droughts = droughtRankings();
   const fireRates = fireRateRankings();
   const spielName = m => `${m.a} ${m.t1}:${m.t2} ${m.b}`;
@@ -3551,11 +3590,11 @@ function renderStatistiken(){
       name:spielName(s.torreichstes.spiel), meta:s.torreichstes.spiel.datum,
       teams:spielTeams(s.torreichstes.spiel)}));
   }
-  if (Number.isFinite(tempoTeams[0]?.average)) {
-    const fastest = tempoTeams[0];
-    karten.push(statCard({icon:"⚽", label:"Ballerbude",
-      wert:numberDE(fastest.average) + " s Ø Wartezeit", name:fastest.name,
-      meta:"Alle " + TEAMS.length + " Mannschaften · Anpfiff bis Abpfiff · inklusive Schätzzeiten", teams:[fastest.name]}));
+  if (winningPlayers[0]?.count) {
+    const leader = winningPlayers[0];
+    karten.push(statCard({icon:"🏆", label:"Game-Winning-Goals",
+      wert:leader.count + " GWG", name:leader.name,
+      meta:leader.team + (leader.estimated ? ` · davon ${leader.estimated} geschätzt` : ""), teams:[leader.team]}));
   }
   if (s.deutlichstes) {
     karten.push(statCard({icon:"💥", label:"Deutlichstes Spiel", wert:"+" + s.deutlichstes.abstand + " Tore",
@@ -3685,8 +3724,9 @@ function statistikRanglisten(){
     "Top-Torschützen":people.filter(e=>e.goals>0).sort((a,b)=>b.goals-a.goals||a.name.localeCompare(b.name,"de")).map(e=>entry(e.goals+" Tore",e.name,e.team,{name:e.name,team:e.team})),
     "Offensivstärkste Verteidiger":offensivVerteidiger(people.map(e=>({...e,tore:e.goals}))).map(e=>entry(e.tore+" Tore",e.name,e.team,{name:e.name,team:e.team})),
     "MVP-Wertung":people.filter(e=>e.goals>=5).map(e=>({...e,share:e.goals/totals.get(e.team)})).sort(mvpVergleich).map(e=>entry(Math.round(e.share*100)+" %",e.name,e.team+" · ab 5 Toren",{name:e.name,team:e.team})),
+    "Game-Winning-Goals":gameWinningGoalRankings().map(player=>({...entry(player.count+" GWG",player.name,player.team+(player.estimated ? ` · davon ${player.estimated} geschätzt` : ""),{name:player.name,team:player.team}),winningMatches:player.matches})),
     "Ballerbude · Spieler":spielerBallerbudenDaten().map(player=>entry(player.average === null ? "–" : numberDE(player.average)+" s",player.name,player.team+" · Kürzer ist besser",{name:player.name,team:player.team},
-      `${player.matches.length} Teamspiele · ${player.goals} eigene Tore · ${numberDE(player.seconds)} Sekunden ÷ ${player.intervals} Warteabschnitte${player.estimatedMatches ? ` · ${player.estimatedMatches} Spiele mit Schätzwerten` : ""}. Anpfiff bis zum ersten eigenen Tor, zwischen eigenen Toren und bis zum Abpfiff, sofern das letzte eigene Tor das Spiel nicht beendet. Ohne eigenes Tor zählt die gesamte Spieldauer. Eigentore zählen nicht. Grundlage ist die Teamspielzeit; fehlende Torzeiten sind mit 27 Sekunden pro Tor ergänzt. Gastspieler sind nicht eingeordnet.`)),
+      `${player.matches.length} Teamspiele · ${player.goals} eigene Tore · ${numberDE(player.seconds)} Sekunden ÷ ${player.intervals} Warteabschnitte${player.estimatedMatches ? ` · ${player.estimatedMatches} Spiele mit Schätzwerten` : ""}`)),
     "Durststrecke · Teams":droughts.teams.map(record=>entry(formatSeconds(record.drought.seconds)+" Min.",record.name,"Kürzer ist besser · Spielübergreifend · reine Spielzeit",null,droughtDescription(record.drought))),
     "Durststrecke · Spieler":droughts.players.map(record=>entry(formatSeconds(record.drought.seconds)+" Min.",record.name,record.team+" · Kürzer ist besser · Teamspielzeit",{name:record.name,team:record.team},droughtDescription(record.drought))),
     "Feuerrate · Teams":fireRates.teams.map(record=>entry((record.rate.estimated ? "ca. " : "")+numberDE(record.rate.seconds)+" s",record.name,"Kürzester eigener Torabstand · auch spielübergreifend",null,fireRateDescription(record.rate))),
@@ -3735,7 +3775,7 @@ function openStatsRanking(title,entries){
       const story = matchStory(match), duration = story && formatStoryDuration(story);
       extra += (extra ? " · " : "") + (duration ? "Spieldauer "+duration : match.datum) + (story?.timesEstimated ? " · Torzeiten geschätzt" : "");
     }
-    return `<div class="stats-dialog-row"><span class="rank-pos">${index+1}</span><div class="ranking-logos">${teams.map(team => `<button class="ranking-logo-link" type="button" data-team="${esc(team)}" aria-label="Teamprofil ${esc(team)} öffnen">${logoImg(team)}</button>`).join("")}</div><div><strong>${esc(entry.value)}</strong> · ${entry.player ? playerLink(entry.player.name,entry.player.team,entry.name) : esc(entry.name)}<small>${esc(entry.meta || "")}</small>${extra ? `<p class="ranking-extra">${esc(extra)}</p>` : ""}${entry.detail ? `<p class="ranking-detail">${esc(entry.detail)}</p>` : ""}</div></div>`;
+    return `<div class="stats-dialog-row"><span class="rank-pos">${index+1}</span><div class="ranking-logos">${teams.map(team => `<button class="ranking-logo-link" type="button" data-team="${esc(team)}" aria-label="Teamprofil ${esc(team)} öffnen">${logoImg(team)}</button>`).join("")}</div><div><strong>${esc(entry.value)}</strong> · ${entry.player ? playerLink(entry.player.name,entry.player.team,entry.name) : esc(entry.name)}<small>${esc(entry.meta || "")}</small>${extra ? `<p class="ranking-extra">${esc(extra)}</p>` : ""}${entry.detail ? `<p class="ranking-detail">${esc(entry.detail)}</p>` : ""}${winningGoalMatchesMarkup(entry.winningMatches)}</div></div>`;
   }).join("");
   dialog.innerHTML='<div class="detail-head"><h3 id="stats-ranking-title">'+esc(title)+'</h3><button type="button" class="detail-close" aria-label="Statistik schließen" autofocus>×</button></div>'+
     '<div class="stats-dialog-list" tabindex="0" role="region" aria-label="Rangliste '+esc(title)+'">'+rows+'</div>';
@@ -4120,7 +4160,9 @@ function teamAnalysisData(name){
       timedMatches++;
       goals.filter(goal => !goal.ownGoal).forEach(goal => (goal.side === side ? timedGoals : timedConceded).push({goal,game:item.game}));
     }
-    if (story.estimated || story.sequenceEstimated) return;
+    const provenCleanSheetRun = item.conceded === 0 && goals.length === item.scored &&
+      goals.every(goal => goal.side === side && !goal.ownGoal);
+    if ((story.estimated || story.sequenceEstimated) && !provenCleanSheetRun) return;
     reliableMatches++;
     let run = 0, first = null;
     goals.forEach(goal => {
@@ -4187,12 +4229,12 @@ function teamAnalysisMarkup(analysis){
       <div><span>Zu null gespielt</span><strong>${cleanSheets} ${cleanSheets === 1 ? "Spiel" : "Spiele"}</strong><p>Turnierspiele ohne Gegentor.</p></div>
       <div><span>Schnellstes eigenes Tor</span><strong>${fastestGoal ? formatSeconds(fastestGoal.goal.seconds) : "–"}</strong><p>${fastestGoal ? `${playerLink(fastestGoal.goal.scorer,profile.team.name)} · ${esc(fastestGoal.game.datum)}<br>Nur gestoppte Torzeiten.` : "Noch keine gestoppte Torzeit vorhanden."}</p></div>
       <div><span>Längste Team-Torserie</span><strong>${bestRun ? bestRun.count+" am Stück" : "–"}</strong><p>${bestRun ? `${esc(bestRun.game.a)} ${bestRun.game.t1}:${bestRun.game.t2} ${esc(bestRun.game.b)}<br>Tore ${bestRun.first.number}–${bestRun.last.number} · ${esc(bestRun.game.datum)}` : "Noch keine gesicherte Torfolge vorhanden."}</p></div>
-    </div><p class="profile-footnote">Team-Torserien zählen nur gesicherte Torfolgen innerhalb eines Spiels. Tore beider Mitspieler zählen gemeinsam; ein Gegentor oder Eigentor beendet die Serie. Verteilte Torschützen zählen weiterhin zu den Toranteilen.</p></section>`;
+    </div><p class="profile-footnote">Team-Torserien zählen gesicherte Torfolgen innerhalb eines Spiels. Eindeutige Zu-null-Ergebnisse zählen auch bei nachträglich verteilter Torschützenfolge: Ein 10:0 bedeutet zehn Teamtore am Stück. Tore beider Mitspieler zählen gemeinsam; ein Gegentor oder Eigentor beendet die Serie. Verteilte Torschützen zählen weiterhin zu den Toranteilen.</p></section>`;
 }
 
 function profileRankingsData(){
   const key = (name,team) => norm(team)+"|"+norm(name);
-  const fastest = new Map(), winners = new Map();
+  const fastest = new Map(), winners = new Map(gameWinningGoalRankings().map(player => [key(player.name,player.team),player.count]));
   gespielteTurnierspiele().filter(game => game.gespielt).forEach(game => {
     const story = matchStory(game);
     if (!story) return;
@@ -4202,13 +4244,6 @@ function profileRankingsData(){
         const id = key(goal.scorer,torschuetzeTeam(goal,game));
         fastest.set(id,Math.min(fastest.get(id) ?? Infinity,goal.seconds));
       });
-    }
-    if (!story.estimated && !story.sequenceEstimated) {
-      const last = goals.at(-1), winningSide = game.t1 > game.t2 ? "a" : game.t2 > game.t1 ? "b" : null;
-      if (last && !last.ownGoal && last.side === winningSide) {
-        const id = key(last.scorer,torschuetzeTeam(last,game));
-        winners.set(id,(winners.get(id) || 0)+1);
-      }
     }
   });
   const players = finalfourPlayerData(TEAMS.map(team => team.name)).map(player => {
@@ -4243,7 +4278,7 @@ function profileRankBadges(name,team,kind = "player"){
     add("Kurze Durststrecke",data.players,p => p.drought.seconds,false,v => formatSeconds(v)+" Minuten ohne eigenen Treffer");
     add("Torserie",data.players,p => p.reliableGames ? p.bestStreak : null,true,v => v+" Tore am Stück",false);
     add("Schnellstes Tor",data.players,p => p.fastest,false,v => formatSeconds(v)+" Minuten nach Anpfiff");
-    add("Dokumentierte Siegtore",data.players,p => p.reliableGames ? p.winningGoals : null,true,v => v+" Siegtore",false);
+    add("Game-Winning-Goals",data.players,p => p.winningGoals,true,v => v+" GWG",false);
   } else {
     add("Offensive",data.teams,t => t.profile.total.sp ? t.profile.total.tore/t.profile.total.sp : null,true,v => numberDE(v)+" Tore pro Spiel");
     add("Abwehr",data.teams,t => t.profile.total.sp ? t.profile.total.gegen/t.profile.total.sp : null,false,v => numberDE(v)+" Gegentore pro Spiel");
@@ -4280,8 +4315,8 @@ function playerProfileData(name,team){
       timeline.push(event);
       if (!goal.ownGoal && !story.timesEstimated && typeof goal.minute === "string" && Number.isFinite(goal.seconds)) timedGoals.push(event);
     });
-    const last = allGoals.at(-1);
-    if (reliable && scored > conceded && last && last.side === side && !last.ownGoal && norm(last.scorer) === norm(player.name)) winningGoals.push({game:item.game,goal:last});
+    const winning = gameWinningGoal(item.game,story);
+    if (winning?.creditedGoal && norm(winning.team) === norm(player.team) && norm(winning.creditedGoal.scorer) === norm(player.name)) winningGoals.push(winning);
     return {...item,scored,conceded,ownGoals:own.filter(goal => goal.ownGoal).length,
       matchIndex:spielIndex(item.game),reliable};
   });
@@ -4346,10 +4381,10 @@ function openPlayerProfile(name,team){
     </div>
     <section class="individual-panel individual-records"><h4>Feuerrate · Eigene Tore im schnellsten Takt</h4>${fireRateSummaryMarkup(player.fireRate)}</section>
     <section class="individual-panel individual-records"><h4>Die längste Durststrecke</h4>${droughtSummaryMarkup(player.drought)}</section>
-    <section class="individual-panel individual-records"><h4>Die persönlichen Highlights</h4><div class="individual-highlight-grid"><div><span>Bestes Spiel nach Toren</span><strong>${best ? best.goals+" "+(best.goals === 1 ? "Tor" : "Tore") : "–"}</strong>${best ? `<p>Gegen ${esc(best.opponent)} · ${esc(best.game.datum)}</p>` : ""}</div><div><span>Dokumentierte Siegtore</span><strong>${player.reliableGames ? player.winningGoals.length : "–"}</strong><p>Letztes Tor eines gewonnenen Spiels. Nur gesicherte Torfolgen.</p></div><div><span>Persönliche Torserie</span><strong>${player.reliableGames ? player.bestStreak+" am Stück" : "–"}</strong>${record ? `<p>${esc(record.game.a)} ${record.game.t1}:${record.game.t2} ${esc(record.game.b)} · Tore ${record.from}–${record.to}</p><div class="streak-run" aria-label="${player.bestStreak} direkt aufeinanderfolgende Tore">${Array.from({length:player.bestStreak},(_,index) => `<span>${record.from+index}</span>`).join("")}</div>` : `<p>Keine gesicherte Torfolge vorhanden.</p>`}</div></div></section>
+    <section class="individual-panel individual-records"><h4>Die persönlichen Highlights</h4><div class="individual-highlight-grid"><div><span>Bestes Spiel nach Toren</span><strong>${best ? best.goals+" "+(best.goals === 1 ? "Tor" : "Tore") : "–"}</strong>${best ? `<p>Gegen ${esc(best.opponent)} · ${esc(best.game.datum)}</p>` : ""}</div><div><span>Game-Winning-Goals</span><strong>${player.winningGoals.length}</strong><p>Bei 10:6 zählt der siebte Treffer. Inklusive geschätzter Torfolgen.</p>${winningGoalMatchesMarkup(player.winningGoals)}</div><div><span>Persönliche Torserie</span><strong>${player.reliableGames ? player.bestStreak+" am Stück" : "–"}</strong>${record ? `<p>${esc(record.game.a)} ${record.game.t1}:${record.game.t2} ${esc(record.game.b)} · Tore ${record.from}–${record.to}</p><div class="streak-run" aria-label="${player.bestStreak} direkt aufeinanderfolgende Tore">${Array.from({length:player.bestStreak},(_,index) => `<span>${record.from+index}</span>`).join("")}</div>` : `<p>Keine gesicherte Torfolge vorhanden.</p>`}</div></div></section>
     <div class="profile-road-head"><h4>Spiel für Spiel</h4><span>Eigene Tore und Ergebnis aus Teamsicht</span></div>
     <div class="individual-match-list">${player.history.map(item => `<article class="individual-match">${logoImg(item.opponent)}<div><strong>${esc(item.opponent)}</strong><small>${esc(item.game.datum)} · Team ${item.scored}:${item.conceded}${item.estimated ? " · Torschützen verteilt" : ""}</small><span>${item.goals ?? "–"} von ${item.scored} Teamtoren${item.ownGoals ? " · "+item.ownGoals+" Eigentor"+(item.ownGoals > 1 ? "e" : "") : ""}</span></div><div class="individual-match-goals"><strong>${item.goals ?? "–"}</strong><small>eigene Tore</small></div>${item.matchIndex >= 0 && matchStory(item.game) ? `<button class="individual-match-button" type="button" data-match="${item.matchIndex}" aria-label="Torverlauf gegen ${esc(item.opponent)} ansehen">Torverlauf</button>` : ""}</article>`).join("")}</div>
-    <p class="profile-footnote">Grundlage sind die Torprotokolle, nicht die Einsatzzeiten. „Pro Teamspiel“ umfasst alle erfassten Spiele des Teams. Top-10-Tags heben gute Platzierungen hervor; „Kurze Durststrecke“ bewertet die kürzeren Rekorde besser. Nachträglich verteilte Torschützen zählen zu Toren und Form; persönliche Torserien und Siegtore stammen ausschließlich aus gesicherten Torfolgen. Jede andere Person und jedes Eigentor beendet eine persönliche Serie. Schnellstes Tor und Minutenverteilung verwenden nur gestoppte Zeiten; Feuerrate und Durststrecke berücksichtigen auch die gekennzeichneten Schätzzeiten.</p>`;
+    <p class="profile-footnote">Grundlage sind die Torprotokolle, nicht die Einsatzzeiten. „Pro Teamspiel“ umfasst alle erfassten Spiele des Teams. Top-10-Tags heben gute Platzierungen hervor; „Kurze Durststrecke“ bewertet die kürzeren Rekorde besser. Nachträglich verteilte Torschützen zählen zu Toren und Form; persönliche Torserien stammen ausschließlich aus gesicherten Torfolgen. Game-Winning-Goals berücksichtigen auch geschätzte Torfolgen; bei einem entscheidenden Eigentor wird der vorherige Torschütze gewertet. Jede andere Person und jedes Eigentor beendet eine persönliche Serie. Schnellstes Tor und Minutenverteilung verwenden nur gestoppte Zeiten; Feuerrate und Durststrecke berücksichtigen auch die gekennzeichneten Schätzzeiten.</p>`;
   delete dialog.dataset.storyOpened;
   if (!dialog.open) dialog.showModal();
   dialog.querySelector("[data-close-player]").focus();
