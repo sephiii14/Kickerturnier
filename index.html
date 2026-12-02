@@ -3415,8 +3415,8 @@ function mvpVergleich(a,b){
 }
 
 function eigentorVergleich(a,b){
-  const julia = entry => entry.name === "Julia" && norm(entry.team) === norm("RosaSee") ? 1 : 0;
-  return (b.eigentore ?? b.own)-(a.eigentore ?? a.own) || julia(b)-julia(a);
+  const alex = entry => entry.name === "Alex" && norm(entry.team) === norm("Alpha & Omega") ? 1 : 0;
+  return (b.eigentore ?? b.own)-(a.eigentore ?? a.own) || alex(b)-alex(a);
 }
 
 function statistikDaten(){
