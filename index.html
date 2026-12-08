@@ -541,6 +541,11 @@
   .bronze-team{border:0;background:none;color:#e5f0f9;display:flex;align-items:center;gap:8px;font:inherit;padding:4px;border-radius:6px}
   .bronze-team img{width:46px;height:46px;object-fit:contain;border-radius:50%;background:radial-gradient(ellipse,#e2a77538,transparent 72%);filter:drop-shadow(0 0 9px #e2a77550)}
   .bronze-team:hover{text-decoration:underline}
+  .bronze-card.is-interactive{cursor:pointer;transition:border-color .18s,box-shadow .18s}
+  .bronze-card.is-interactive:hover{border-color:#f0bb83;box-shadow:0 0 24px #d7965126,0 12px 30px #0003}
+  .bronze-card.is-interactive:focus-visible{outline:3px solid #f0bb83;outline-offset:5px}
+  .bronze-preview-open{grid-column:1/-1;border-color:#c99564;background:#714e322e;color:#f3d0aa;cursor:pointer}
+  .bronze-preview-open:hover{border-color:#f0bb83;background:#936b443b}
   .stage-hint{text-align:center;font-size:12px;color:#9fbbd2;margin:17px 0 0}
   .finalfour-insights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
   .finalfour-insight{display:flex;gap:14px;align-items:center;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);text-align:left;min-width:0}
@@ -1020,7 +1025,7 @@
         <div id="ko-hf2" class="semifinal-slot"></div>
       </div>
       <div id="ko-p3" class="bronze-slot"></div>
-      <p class="stage-hint">Finalkarte anklicken für Vorbericht &amp; Spielinfos · Teamlogos öffnen die Teamprofile.</p>
+      <p class="stage-hint">Final- und Bronze-Karte anklicken für Vorbericht &amp; Spielinfos · Teamlogos öffnen die Teamprofile.</p>
     </div>
     <div id="finalfour-insights" class="finalfour-insights"></div>
   </section>
@@ -4587,11 +4592,13 @@ function renderKo(){
   const champion = final.gespielt && final.t1 !== final.t2 ? koTeam("finale",final.t1 > final.t2 ? "a" : "b") : null;
   document.getElementById("ko-finale").innerHTML = finalCardMarkup(final,champion);
   const bronze = KO.platz3;
+  const bronzeReady = ["a","b"].every(side => byName.has(norm(koTeam("platz3",side))));
+  const bronzeAction = bronze.gespielt ? "Spielbericht & Spielinfos" : "Vorbericht & Spielinfos";
   const bronzeTeam = side => {
     const name = koTeam("platz3",side), score = side === "a" ? bronze.t1 : bronze.t2;
     return byName.has(norm(name)) ? `<button class="bronze-team" type="button" data-team="${esc(name)}">${logoImg(name)}<span>${esc(name)}${bronze.gespielt ? ` · ${score}` : ""}</span></button>` : `<span>${side === "a" ? "Verlierer Halbfinale 1" : "Verlierer Halbfinale 2"}</span>`;
   };
-  document.getElementById("ko-p3").innerHTML = `<article class="bronze-card" aria-label="Spiel um Platz 3">${bronzeMedalMarkup()}<div class="bronze-heading"><div><span class="bronze-eyebrow">Spiel um Platz 3</span><h3>Bronze wird erkämpft.</h3><time>${esc(knockoutDate(bronze))}</time></div><p class="bronze-tagline">Noch ein Spiel. Noch eine Chance.<br>Ein Platz auf dem Podium.</p></div><div class="bronze-teams">${bronzeTeam("a")}<span aria-hidden="true">vs.</span>${bronzeTeam("b")}</div></article>`;
+  document.getElementById("ko-p3").innerHTML = `<article class="bronze-card${bronzeReady ? " is-interactive" : ""}" ${bronzeReady ? `data-card-duel="platz3" tabindex="0" aria-haspopup="dialog"` : ""} aria-label="Spiel um Platz 3${bronzeReady ? ": "+esc(bronzeAction)+" öffnen" : ""}">${bronzeMedalMarkup()}<div class="bronze-heading"><div><span class="bronze-eyebrow">Spiel um Platz 3</span><h3>Bronze wird erkämpft.</h3><time>${esc(knockoutDate(bronze))}</time></div><p class="bronze-tagline">Noch ein Spiel. Noch eine Chance.<br>Ein Platz auf dem Podium.</p></div><div class="bronze-teams">${bronzeTeam("a")}<span aria-hidden="true">vs.</span>${bronzeTeam("b")}</div>${bronzeReady ? `<button type="button" class="duel-open bronze-preview-open" data-duel="platz3">${esc(bronzeAction)} <span aria-hidden="true">↗</span></button>` : ""}</article>`;
   const groupComplete = SPIELE.every(m => m.gespielt);
   document.getElementById("ko-phase-status").textContent = champion ? "Der Turniersieger steht fest" : KO.hf1.gespielt && KO.hf2.gespielt ? "Die Finalisten stehen fest" : Object.values(KO).some(m => m.gespielt) ? "Die K.-o.-Phase läuft" : groupComplete ? "Vorrunde abgeschlossen · 4 Teams" : "Vorläufig · Vorrunde läuft";
   renderFinalfourInsights();
@@ -4635,12 +4642,13 @@ function semifinalMatchData(game){
     totalGoals:goals.length,ownGoals:goals.filter(goal => goal.ownGoal).length};
 }
 
-function finalPreviewMarkup(A,B){
+function koPreviewMarkup(A,B,key = "finale"){
+  const bronze = key === "platz3";
   const profiles = [A,B], names = profiles.map(profile => profile.team.name);
   const players = finalfourPlayerData(names), winningGoals = gameWinningGoalRankings();
   const unbeaten = profiles.every(profile => profile.total.sp > 0 && profile.total.s === profile.total.sp);
-  const headline = unbeaten ? "Zwei ungeschlagene Teams. Ein Titel." : "Das letzte Duell um den Pokal.";
-  const attack = A.total.tore === B.total.tore ? `Beide Finalisten haben bisher ${A.total.tore} Tore erzielt.` : `${A.team.name} kommt mit ${A.total.tore}, ${B.team.name} mit ${B.total.tore} erzielten Toren ins Finale.`;
+  const headline = bronze ? "Ein Spiel. Ein Platz auf dem Podium." : unbeaten ? "Zwei ungeschlagene Teams. Ein Titel." : "Das letzte Duell um den Pokal.";
+  const attack = A.total.tore === B.total.tore ? `Beide ${bronze ? "Teams" : "Finalisten"} haben bisher ${A.total.tore} Tore erzielt.` : `${A.team.name} kommt mit ${A.total.tore}, ${B.team.name} mit ${B.total.tore} erzielten Toren ${bronze ? "ins Spiel um Platz 3" : "ins Finale"}.`;
   const record = profile => `${profile.team.name}: ${profile.total.s} Siege aus ${profile.total.sp} Spielen, ${profile.total.gegen} Gegentore.`;
   const previousMeetings = A.played.filter(game => [norm(game.a),norm(game.b)].includes(norm(B.team.name))).length;
   const meeting = previousMeetings ? `${previousMeetings} direkte Begegnung${previousMeetings === 1 ? " liegt" : "en liegen"} bereits hinter ihnen.` : "Jetzt treffen sie zum ersten Mal in diesem Turnier aufeinander.";
@@ -4654,13 +4662,13 @@ function finalPreviewMarkup(A,B){
     return `<div class="final-preview-route"><div>${esc(opponent)}<small>${esc(game.phase)} · ${esc(game.datum.split(" ")[0])}</small></div><button type="button" data-match="${spielIndex(game)}" aria-label="Spieldetails ${esc(profile.team.name)} gegen ${esc(opponent)}">${scored}:${conceded}</button></div>`;
   }).join("")}</section>`;
   return `<section class="final-preview"><div class="final-preview-lead"><h4>${headline}</h4><p>${esc(attack)} ${esc(record(A))} ${esc(record(B))} ${esc(meeting)}</p></div>
-    <div class="duel-section-head"><h4>Die Spieler im Titelduell</h4><span>Aktueller Turnierstand</span></div><div class="final-preview-columns">${profiles.map(roster).join("")}</div>
-    <div class="duel-section-head"><h4>Der Weg ins Finale</h4><span>Ergebnisse aus Teamsicht · anklickbar</span></div><div class="final-preview-columns">${profiles.map(road).join("")}</div>
+    <div class="duel-section-head"><h4>${bronze ? "Die Spieler im Bronze-Duell" : "Die Spieler im Titelduell"}</h4><span>Aktueller Turnierstand</span></div><div class="final-preview-columns">${profiles.map(roster).join("")}</div>
+    <div class="duel-section-head"><h4>${bronze ? "Der Weg zum Bronze-Spiel" : "Der Weg ins Finale"}</h4><span>Ergebnisse aus Teamsicht · anklickbar</span></div><div class="final-preview-columns">${profiles.map(road).join("")}</div>
     <p class="profile-footnote">GWG = Game-Winning-Goals, inklusive geschätzter Torfolgen. Spielernamen öffnen die Profile, Ergebnisse den jeweiligen Torverlauf.</p></section>`;
 }
 
 function openKoComparison(key){
-  if (!["hf1","hf2","finale"].includes(key)) return;
+  if (!["hf1","hf2","finale","platz3"].includes(key)) return;
   const A = teamSnapshot(koTeam(key,"a")), B = teamSnapshot(koTeam(key,"b"));
   if (!A || !B) return;
   const match = KO[key], game = alleSpiele().find(m => m.phase === match.titel.split(" · ")[0]);
@@ -4678,15 +4686,16 @@ function openKoComparison(key){
   const rateA = fireRateData(A.team.name), rateB = fireRateData(B.team.name);
   const droughtA = goalDroughtData(A.team.name), droughtB = goalDroughtData(B.team.name);
   const phase = match.titel.split(" · ")[0];
-  document.getElementById("duel-title").textContent = `${phase} · ${match.gespielt ? "Spielbericht" : key === "finale" ? "Vorbericht & Spielinfos" : "Vorschau"}`;
-  document.getElementById("duel-kicker").textContent = match.gespielt ? "Abpfiff · Spielbericht & aktueller Turnierstand" : key === "finale" ? "roXtra – FinalFour · Das Titelduell" : "Nächstes Duell · aktueller Turnierstand";
+  const placementGame = key === "finale" || key === "platz3";
+  document.getElementById("duel-title").textContent = `${phase} · ${match.gespielt ? "Spielbericht" : placementGame ? "Vorbericht & Spielinfos" : "Vorschau"}`;
+  document.getElementById("duel-kicker").textContent = match.gespielt ? "Abpfiff · Spielbericht & aktueller Turnierstand" : key === "platz3" ? "roXtra – FinalFour · Das Duell um Bronze" : key === "finale" ? "roXtra – FinalFour · Das Titelduell" : "Nächstes Duell · aktueller Turnierstand";
   document.getElementById("duel-body").innerHTML = `<div class="duel-teams with-score">${team(A)}<div class="duel-scoreboard"><strong>${match.gespielt ? match.t1+" : "+match.t2 : "– : –"}</strong><span>${match.gespielt ? "Endstand" : "Noch nicht gespielt"}</span><small>${esc(knockoutDate(match))}</small>${report?.duration ? `<small>Spieldauer ${report.duration}</small>` : ""}</div>${team(B)}</div>
     ${report ? `<section class="duel-report"><div class="duel-section-head"><h4>Tor für Tor</h4><span>${report.totalGoals} Tore · ${report.ownGoals} Eigentore</span></div>${matchTimelineMarkup(game,report.story,"duel-story")}
       <div class="duel-section-head"><h4>Statistiken dieser Partie</h4><span>Nur diese Partie</span></div>
       ${row("Erzielte Tore",report.a.score,report.b.score)}${row("Selbst erzielt",report.a.selfGoals,report.b.selfGoals)}${row("Tore aus gegnerischen Eigentoren",report.a.giftedGoals,report.b.giftedGoals)}${row("Eigentore begangen",report.a.ownGoals,report.b.ownGoals,true)}
       ${row("Ø Tor-Wartezeit im Spiel",report.a.waitAverage,report.b.waitAverage,true,value => numberDE(value)+" s")}${row("Feuerrate im Spiel",report.a.fireRate,report.b.fireRate,true,value => numberDE(value)+" s")}${row("Längste Wartezeit im Spiel",report.a.maxWait,report.b.maxWait,true,value => numberDE(value)+" s")}${row("Längste Team-Torserie",report.a.bestRun,report.b.bestRun)}
       <div class="duel-match-scorers">${scorerCard(report.a)}${scorerCard(report.b)}</div>
-      <p class="profile-footnote">Tor-Wartezeiten zählen ab Anpfiff und bei Bedarf bis Abpfiff; Eigentore sind keine selbst erzielten Treffer. Feuerrate: kürzester Abstand zwischen zwei eigenen Toren in dieser Partie. Spieler anklicken für ihre vollständigen Profile.</p></section>` : key === "finale" && !match.gespielt ? finalPreviewMarkup(A,B) : `<div class="duel-empty-report">${match.gespielt ? "Für diese Partie ist noch kein Torprotokoll hinterlegt." : "Dieses Halbfinale steht noch aus. Ergebnis, Tor-Zeitstrahl und Spielstatistiken erscheinen nach dem Spiel."}</div>`}
+      <p class="profile-footnote">Tor-Wartezeiten zählen ab Anpfiff und bei Bedarf bis Abpfiff; Eigentore sind keine selbst erzielten Treffer. Feuerrate: kürzester Abstand zwischen zwei eigenen Toren in dieser Partie. Spieler anklicken für ihre vollständigen Profile.</p></section>` : placementGame && !match.gespielt ? koPreviewMarkup(A,B,key) : `<div class="duel-empty-report">${match.gespielt ? "Für diese Partie ist noch kein Torprotokoll hinterlegt." : "Dieses Halbfinale steht noch aus. Ergebnis, Tor-Zeitstrahl und Spielstatistiken erscheinen nach dem Spiel."}</div>`}
     <section class="duel-current-teams"><div class="duel-section-head"><h4>Aktuelle Teamstatistiken</h4><span>${match.gespielt ? "Inklusive dieser Partie" : "Aktueller Turnierstand"}</span></div>
       <div class="duel-form-row"><div><strong>Form · Tordifferenz</strong>${teamFormChart(A,true)}</div><div><strong>Form · Tordifferenz</strong>${teamFormChart(B,true)}</div></div>
       ${row("Spiele im Turnier",A.total.sp,B.total.sp)}${row("Siege",A.total.s,B.total.s)}${row("Erzielte Tore gesamt",A.total.tore,B.total.tore)}${row("Gegentore gesamt",A.total.gegen,B.total.gegen,true)}${row("Tore pro Spiel",A.total.sp ? A.total.tore/A.total.sp : null,B.total.sp ? B.total.tore/B.total.sp : null,false,numberDE)}${row("Gegentore pro Spiel",A.total.sp ? A.total.gegen/A.total.sp : null,B.total.sp ? B.total.gegen/B.total.sp : null,true,numberDE)}
