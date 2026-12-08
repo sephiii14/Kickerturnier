@@ -666,8 +666,8 @@
   .semifinal-card[data-card-duel]:focus-visible{outline:3px solid #ffcc4d;outline-offset:4px}
   .semi-records small{font-size:11px}
   .semi-form-label{display:block;font-size:10px;letter-spacing:.04em;color:#a5c5df;margin-top:9px}
-  .form-chart{--chart-neutral:#728da8;--chart-up:#268c68;--chart-down:#cc6273;display:block;width:100%;height:auto;max-height:115px;color:var(--blue);overflow:visible}
-  html[data-theme="dark"] .form-chart,.semi-records .form-chart{--chart-neutral:#99b3ce;--chart-up:#65cfa0;--chart-down:#ed8999}
+  .form-chart{--chart-neutral:#728da8;--chart-up:#268c68;--chart-down:#cc6273;--chart-yellow:#c99a17;display:block;width:100%;height:auto;max-height:115px;color:var(--blue);overflow:visible}
+  html[data-theme="dark"] .form-chart,.semi-records .form-chart{--chart-neutral:#99b3ce;--chart-up:#65cfa0;--chart-down:#ed8999;--chart-yellow:#efd05f}
   .form-chart.is-compact{max-height:76px;color:#8dcdff;margin-top:6px}
   .chart-baseline{stroke:currentColor;stroke-width:1;opacity:.22;stroke-dasharray:3 4}
   .chart-line{fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
@@ -935,6 +935,33 @@
     .duel-section-head{gap:12px;align-items:start}.detail-body .duel-section-head h4{font-size:18px}.duel-section-head>span{max-width:145px;font-size:11px}
     .duel-match-scorers{grid-template-columns:1fr;gap:12px}.duel-scorer-card{padding:15px}.match-timeline .story-selection{font-size:14px}
   }
+  .final-card.is-featured{position:relative;min-height:530px;border:2px solid #efd18b;background:radial-gradient(ellipse at 50% 5%,#d1a34245,transparent 65%),linear-gradient(155deg,#23364a,#102238);box-shadow:0 0 0 6px #ebc66d12,0 0 55px #e8ba5628,0 24px 55px #0005;cursor:pointer;transition:border-color .18s,box-shadow .18s}
+  .final-card.is-featured:hover{border-color:#fff0bd;box-shadow:0 0 0 6px #ebc66d20,0 0 70px #e8ba563b,0 24px 55px #0005}
+  .final-card.is-featured:focus-visible{outline:3px solid #fff0bd;outline-offset:7px}
+  .final-card.is-featured .trophy{width:98px;height:110px;margin:17px 0 12px}
+  .final-card.is-featured h3{font-size:clamp(43px,3.8vw,60px);color:#fff3d2}
+  .final-card.is-featured .final-date{font-size:15px;font-weight:650}
+  .final-card.is-featured .final-seat{border-color:#e4c67f55;background:#07192980;font-size:15px}
+  .final-card.is-featured .final-seat img{width:68px;height:68px;flex-shrink:0}
+  .final-preview-open{margin-top:20px;min-height:44px;width:100%;padding:11px 14px;border:1px solid #ffe4a3;border-radius:10px;background:linear-gradient(120deg,#f6d990,#d7ad55);color:#172b3b;font:700 13px var(--font);box-shadow:0 5px 20px #dbab3f28;cursor:pointer}
+  .final-preview-open:hover{background:#ffe5a7}
+  .final-preview-lead{padding:24px;border:1px solid color-mix(in srgb,var(--gold) 45%,var(--line));border-radius:15px;background:linear-gradient(120deg,color-mix(in srgb,var(--gold) 10%,var(--surface)),var(--paper));margin-bottom:24px}
+  .detail-body .final-preview-lead h4{margin:0 0 10px;font-size:26px;letter-spacing:-.04em;color:var(--ink);text-transform:none}
+  .final-preview-lead p{margin:0;font-size:14px;line-height:1.8;color:var(--muted)}
+  .final-preview-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-bottom:24px}
+  .final-preview-panel{padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--paper);min-width:0}
+  .detail-body .final-preview-panel h5{font-size:16px;margin:0 0 13px;color:var(--blue)}
+  .final-preview-player{display:flex;justify-content:space-between;align-items:center;gap:14px;border-top:1px solid var(--line);padding:12px 0;font-size:15px}
+  .final-preview-player small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+  .final-preview-player>strong{font-size:27px;color:var(--blue);white-space:nowrap}
+  .final-preview-player>strong small{font-weight:400;text-align:right}
+  .final-preview-route{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line);font-size:13px}
+  .final-preview-route small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+  .final-preview-route button{font:650 16px var(--mono);color:var(--blue-ink);padding:6px 9px;border:1px solid var(--line);border-radius:7px;background:var(--surface);cursor:pointer}
+  .final-preview-route button:hover{border-color:var(--blue)}
+  @media(min-width:901px){.finals-bracket{grid-template-columns:minmax(0,1fr) minmax(250px,.95fr) minmax(0,1fr)}}
+  @media(max-width:900px){.final-card.is-featured{max-width:570px;min-height:0;padding:28px}.final-card.is-featured .final-seat img{width:72px;height:72px}}
+  @media(max-width:620px){.final-card.is-featured{padding:24px 18px}.final-card.is-featured .trophy{width:80px;height:90px}.final-preview-columns{grid-template-columns:1fr;gap:12px}.final-preview-lead{padding:20px}.detail-body .final-preview-lead h4{font-size:23px}.final-preview-panel{padding:17px}}
 </style>
 <script>
   (function(){
@@ -993,7 +1020,7 @@
         <div id="ko-hf2" class="semifinal-slot"></div>
       </div>
       <div id="ko-p3" class="bronze-slot"></div>
-      <p class="stage-hint">Team oder Logo anklicken und den Weg durchs Turnier entdecken.</p>
+      <p class="stage-hint">Finalkarte anklicken für Vorbericht &amp; Spielinfos · Teamlogos öffnen die Teamprofile.</p>
     </div>
     <div id="finalfour-insights" class="finalfour-insights"></div>
   </section>
@@ -1168,7 +1195,7 @@ const SPIELE = [
       Nur Tore + gespielt pflegen.
    ========================================================================= */
 const KO = {
-  hf1:    { tag:"Dienstag", datum:"08.12.2026 12:30", titel:"Halbfinale 1 · Sieger A – Zweiter B", t1:0, t2:0, gespielt:false },
+  hf1:    { tag:"Dienstag", datum:"08.12.2026 12:30", titel:"Halbfinale 1 · Sieger A – Zweiter B", t1:10, t2:3, gespielt:true },
   hf2:    { tag:"Mittwoch",   datum:"02.12.2026 12:30", titel:"Halbfinale 2 · Sieger B – Zweiter A", t1:10, t2:6, gespielt:true },
   platz3: { tag:"Mittwoch",   datum:"09.12.2026 12:30", titel:"Spiel um Platz 3",                    t1:0, t2:0, gespielt:false },
   finale: { tag:"Mittwoch",   datum:"09.12.2026 12:45", titel:"Finale",                              t1:0, t2:0, gespielt:false },
@@ -1378,6 +1405,16 @@ const KICKTIPP = {
 const DEFAULT_LOGO = "default.png";
 // Chronologische Tore: Seite a = Heimteam (a), Seite b = Gastteam (b) des jeweiligen Spiels.
 const MATCH_STORIES = [
+  {
+    datum:"08.12.2026 12:30", a:"Merge Conflict", b:"Sgladschdglei", duration:5 + 50 / 60,
+    goals:[
+      ["a","Matze","0:22"],["a","Matze","1:03"],["a","Matze","1:30"],
+      ["a","Tim","2:29"],["a","Tim","2:40"],["b","Steffen","3:00"],
+      ["b","Tim","3:45",true],["a","Matze","4:01"],["b","Luca","4:11"],
+      ["a","Matze","4:52"],["a","Matze","5:18"],["a","Tim","5:32"],
+      ["a","Matze","5:50"]
+    ]
+  },
   {
     datum:"02.12.2026 12:30", a:"Alpha & Omega", b:"Hopfentornado", duration:8 + 14 / 60,
     goals:[
@@ -3877,15 +3914,23 @@ function formChart(items,kind = "team",compact = false){
     if (!Number.isFinite(current)) return null;
     return Number.isFinite(previous) ? current-previous : Number.isFinite(next) ? next-current : 0;
   };
+  const trendTarget = index => Number.isFinite(items[index-1]?.value) ? items[index].value : items[index+1]?.value;
+  const decliningWin = index => isTeam && trend(index) < 0 && trendTarget(index) > 0;
+  const improvingLoss = index => isTeam && trend(index) > 0 && trendTarget(index) < 0;
   const trendColor = index => {
+    if (isTeam && index === 0 && items[index].value < 0) {
+      const weight = Math.round(55 + Math.min(1,Math.abs(items[index].value)/10)*40);
+      return `color-mix(in srgb, var(--chart-neutral) ${100-weight}%, var(--chart-down) ${weight}%)`;
+    }
     const delta = trend(index);
     if (!delta) return "var(--chart-neutral)";
     const weight = Math.round(55 + Math.min(1,Math.abs(delta)/(isTeam ? 10 : 5))*40);
-    return `color-mix(in srgb, var(--chart-neutral) ${100-weight}%, var(${delta > 0 ? "--chart-up" : "--chart-down"}) ${weight}%)`;
+    return `color-mix(in srgb, var(--chart-neutral) ${100-weight}%, var(${decliningWin(index) || improvingLoss(index) ? "--chart-yellow" : delta > 0 ? "--chart-up" : "--chart-down"}) ${weight}%)`;
   };
   const trendLabel = index => {
+    if (isTeam && index === 0 && items[index].value < 0) return "Start mit Niederlage";
     const delta = trend(index);
-    return delta === null ? "" : delta > 0 ? "Form steigend" : delta < 0 ? "Form fallend" : "Form gleichbleibend";
+    return delta === null ? "" : improvingLoss(index) ? "Tordifferenz steigt, weiterhin Niederlage" : delta > 0 ? "Form steigend" : decliningWin(index) ? "Tordifferenz sinkt, weiterhin Sieg" : delta < 0 ? "Form fallend" : "Form gleichbleibend";
   };
   let drawing = false;
   const path = items.map((item,index) => {
@@ -3895,7 +3940,7 @@ function formChart(items,kind = "team",compact = false){
     return command;
   }).join(" ");
   const description = items.map(item => `${item.description}: ${Number.isFinite(item.value) ? (kind === "team" && item.value > 0 ? "+" : "") + item.value : "keine Daten"}`).join("; ");
-  return `<svg class="form-chart${compact ? " is-compact" : ""}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${isTeam ? "Tordifferenz pro Spiel, feste Skala von minus 10 bis plus 10" : "Tore pro Spiel, feste Skala von 0 bis 10"}. Grünlicher Verlauf bei steigender, rötlicher bei fallender Form. ${esc(description)}">
+  return `<svg class="form-chart${compact ? " is-compact" : ""}" viewBox="0 0 ${width} ${height}" role="img" aria-label="${isTeam ? "Tordifferenz pro Spiel, feste Skala von minus 10 bis plus 10. Gelblicher Verlauf bei steigender Tordifferenz und weiterhin einer Niederlage oder bei fallender Tordifferenz und weiterhin einem Sieg. Sonst grünlich bei steigender und rötlich bei fallender Form. Ein negativer Startpunkt ist rot" : "Tore pro Spiel, feste Skala von 0 bis 10. Grünlicher Verlauf bei steigender, rötlicher bei fallender Form"}. ${esc(description)}">
     <defs><linearGradient id="${gradientId}" gradientUnits="userSpaceOnUse" x1="${start}" y1="0" x2="${end}" y2="0">${items.map((item,index) => Number.isFinite(item.value) ? `<stop offset="${items.length === 1 ? 0 : index/(items.length-1)*100}%" style="stop-color:${trendColor(index)}"/>` : "").join("")}</linearGradient></defs>
     ${ticks.map(tick => `<line class="chart-baseline" x1="30" x2="232" y1="${y(tick)}" y2="${y(tick)}"/><text class="chart-axis-label" x="24" y="${y(tick)+3}" text-anchor="end">${isTeam && tick > 0 ? "+" : ""}${tick}</text>`).join("")}
     <path class="chart-line" d="${path}" style="stroke:url(#${gradientId})"/>
@@ -4529,12 +4574,18 @@ function finalSeat(key,side){
     `<div class="final-seat"><span class="final-seat-number">${number}</span><span>${esc(name === "Sieger HF1" ? "Sieger Halbfinale 1" : name === "Sieger HF2" ? "Sieger Halbfinale 2" : name)}</span>${score}</div>`;
 }
 
+function finalCardMarkup(match,champion){
+  const ready = ["a","b"].every(side => byName.has(norm(koTeam("finale",side))));
+  const action = match.gespielt ? "Spielbericht & Spielinfos" : "Vorbericht & Spielinfos";
+  return `<article class="final-card${ready ? " is-featured" : ""}" ${ready ? `data-card-duel="finale" tabindex="0" aria-haspopup="dialog"` : ""} aria-label="Finale${ready ? ": "+esc(action)+" öffnen" : ""}"><span class="final-caption">Das Weihnachtsfinale</span>${trophyMarkup()}<h3>Das Finale</h3><div class="final-date">${esc(knockoutDate(match))}</div><div class="final-contenders">${finalSeat("finale","a")}${finalSeat("finale","b")}</div>${champion ? `<p class="final-champion">Turniersieger: ${esc(champion)}</p>` : `<p class="final-tagline">Erst das Finale, dann Weihnachtsmarkt.<br>Wer nimmt den Titel mit?</p>`}${ready ? `<button type="button" class="final-preview-open" data-duel="finale">${esc(action)} <span aria-hidden="true">↗</span></button>` : ""}</article>`;
+}
+
 function renderKo(){
   document.getElementById("ko-hf1").innerHTML = semiCard("hf1");
   document.getElementById("ko-hf2").innerHTML = semiCard("hf2");
   const final = KO.finale;
   const champion = final.gespielt && final.t1 !== final.t2 ? koTeam("finale",final.t1 > final.t2 ? "a" : "b") : null;
-  document.getElementById("ko-finale").innerHTML = `<article class="final-card" aria-label="Finale"><span class="final-caption">Das Weihnachtsfinale</span>${trophyMarkup()}<h3>Das Finale</h3><div class="final-date">${esc(knockoutDate(final))}</div><div class="final-contenders">${finalSeat("finale","a")}${finalSeat("finale","b")}</div>${champion ? `<p class="final-champion">Turniersieger: ${esc(champion)}</p>` : `<p class="final-tagline">Erst das Finale, dann Weihnachtsmarkt.<br>Wer nimmt den Titel mit?</p>`}</article>`;
+  document.getElementById("ko-finale").innerHTML = finalCardMarkup(final,champion);
   const bronze = KO.platz3;
   const bronzeTeam = side => {
     const name = koTeam("platz3",side), score = side === "a" ? bronze.t1 : bronze.t2;
@@ -4584,8 +4635,32 @@ function semifinalMatchData(game){
     totalGoals:goals.length,ownGoals:goals.filter(goal => goal.ownGoal).length};
 }
 
+function finalPreviewMarkup(A,B){
+  const profiles = [A,B], names = profiles.map(profile => profile.team.name);
+  const players = finalfourPlayerData(names), winningGoals = gameWinningGoalRankings();
+  const unbeaten = profiles.every(profile => profile.total.sp > 0 && profile.total.s === profile.total.sp);
+  const headline = unbeaten ? "Zwei ungeschlagene Teams. Ein Titel." : "Das letzte Duell um den Pokal.";
+  const attack = A.total.tore === B.total.tore ? `Beide Finalisten haben bisher ${A.total.tore} Tore erzielt.` : `${A.team.name} kommt mit ${A.total.tore}, ${B.team.name} mit ${B.total.tore} erzielten Toren ins Finale.`;
+  const record = profile => `${profile.team.name}: ${profile.total.s} Siege aus ${profile.total.sp} Spielen, ${profile.total.gegen} Gegentore.`;
+  const previousMeetings = A.played.filter(game => [norm(game.a),norm(game.b)].includes(norm(B.team.name))).length;
+  const meeting = previousMeetings ? `${previousMeetings} direkte Begegnung${previousMeetings === 1 ? " liegt" : "en liegen"} bereits hinter ihnen.` : "Jetzt treffen sie zum ersten Mal in diesem Turnier aufeinander.";
+  const roster = profile => `<section class="final-preview-panel"><h5>${esc(profile.team.name)}</h5>${players.filter(player => norm(player.team) === norm(profile.team.name)).map(player => {
+    const gwg = winningGoals.find(entry => entry.name === player.name && norm(entry.team) === norm(player.team));
+    return `<div class="final-preview-player"><div>${playerLink(player.name,player.team)}<small>${player.lastTwo} Tore in den letzten 2 Spielen · ${numberDE(player.share*100)} % Teamanteil</small></div><strong>${player.goals}<small>Tore · ${gwg?.count || 0} GWG</small></strong></div>`;
+  }).join("")}</section>`;
+  const road = profile => `<section class="final-preview-panel"><h5>${esc(profile.team.name)}</h5>${profile.played.map(game => {
+    const home = norm(game.a) === norm(profile.team.name), opponent = home ? game.b : game.a;
+    const scored = home ? game.t1 : game.t2, conceded = home ? game.t2 : game.t1;
+    return `<div class="final-preview-route"><div>${esc(opponent)}<small>${esc(game.phase)} · ${esc(game.datum.split(" ")[0])}</small></div><button type="button" data-match="${spielIndex(game)}" aria-label="Spieldetails ${esc(profile.team.name)} gegen ${esc(opponent)}">${scored}:${conceded}</button></div>`;
+  }).join("")}</section>`;
+  return `<section class="final-preview"><div class="final-preview-lead"><h4>${headline}</h4><p>${esc(attack)} ${esc(record(A))} ${esc(record(B))} ${esc(meeting)}</p></div>
+    <div class="duel-section-head"><h4>Die Spieler im Titelduell</h4><span>Aktueller Turnierstand</span></div><div class="final-preview-columns">${profiles.map(roster).join("")}</div>
+    <div class="duel-section-head"><h4>Der Weg ins Finale</h4><span>Ergebnisse aus Teamsicht · anklickbar</span></div><div class="final-preview-columns">${profiles.map(road).join("")}</div>
+    <p class="profile-footnote">GWG = Game-Winning-Goals, inklusive geschätzter Torfolgen. Spielernamen öffnen die Profile, Ergebnisse den jeweiligen Torverlauf.</p></section>`;
+}
+
 function openKoComparison(key){
-  if (!["hf1","hf2"].includes(key)) return;
+  if (!["hf1","hf2","finale"].includes(key)) return;
   const A = teamSnapshot(koTeam(key,"a")), B = teamSnapshot(koTeam(key,"b"));
   if (!A || !B) return;
   const match = KO[key], game = alleSpiele().find(m => m.phase === match.titel.split(" · ")[0]);
@@ -4602,16 +4677,17 @@ function openKoComparison(key){
   const scorerCard = side => `<div class="duel-scorer-card"><h5>${esc(side.name)}</h5>${side.scorers.map(scorer => `<div><span>${playerLink(scorer.name,side.name)}${scorer.ownGoals ? `<small>${scorer.ownGoals} ${scorer.ownGoals === 1 ? "Eigentor" : "Eigentore"}</small>` : ""}</span><strong>${scorer.goals} ${scorer.goals === 1 ? "Tor" : "Tore"}</strong></div>`).join("")}</div>`;
   const rateA = fireRateData(A.team.name), rateB = fireRateData(B.team.name);
   const droughtA = goalDroughtData(A.team.name), droughtB = goalDroughtData(B.team.name);
-  document.getElementById("duel-title").textContent = `${key === "hf1" ? "Halbfinale 1" : "Halbfinale 2"} · ${match.gespielt ? "Spielbericht" : "Vorschau"}`;
-  document.getElementById("duel-kicker").textContent = match.gespielt ? "Abpfiff · Spielbericht & aktueller Turnierstand" : "Nächstes Duell · aktueller Turnierstand";
+  const phase = match.titel.split(" · ")[0];
+  document.getElementById("duel-title").textContent = `${phase} · ${match.gespielt ? "Spielbericht" : key === "finale" ? "Vorbericht & Spielinfos" : "Vorschau"}`;
+  document.getElementById("duel-kicker").textContent = match.gespielt ? "Abpfiff · Spielbericht & aktueller Turnierstand" : key === "finale" ? "roXtra – FinalFour · Das Titelduell" : "Nächstes Duell · aktueller Turnierstand";
   document.getElementById("duel-body").innerHTML = `<div class="duel-teams with-score">${team(A)}<div class="duel-scoreboard"><strong>${match.gespielt ? match.t1+" : "+match.t2 : "– : –"}</strong><span>${match.gespielt ? "Endstand" : "Noch nicht gespielt"}</span><small>${esc(knockoutDate(match))}</small>${report?.duration ? `<small>Spieldauer ${report.duration}</small>` : ""}</div>${team(B)}</div>
     ${report ? `<section class="duel-report"><div class="duel-section-head"><h4>Tor für Tor</h4><span>${report.totalGoals} Tore · ${report.ownGoals} Eigentore</span></div>${matchTimelineMarkup(game,report.story,"duel-story")}
-      <div class="duel-section-head"><h4>Statistiken dieses Halbfinales</h4><span>Nur diese Partie</span></div>
+      <div class="duel-section-head"><h4>Statistiken dieser Partie</h4><span>Nur diese Partie</span></div>
       ${row("Erzielte Tore",report.a.score,report.b.score)}${row("Selbst erzielt",report.a.selfGoals,report.b.selfGoals)}${row("Tore aus gegnerischen Eigentoren",report.a.giftedGoals,report.b.giftedGoals)}${row("Eigentore begangen",report.a.ownGoals,report.b.ownGoals,true)}
       ${row("Ø Tor-Wartezeit im Spiel",report.a.waitAverage,report.b.waitAverage,true,value => numberDE(value)+" s")}${row("Feuerrate im Spiel",report.a.fireRate,report.b.fireRate,true,value => numberDE(value)+" s")}${row("Längste Wartezeit im Spiel",report.a.maxWait,report.b.maxWait,true,value => numberDE(value)+" s")}${row("Längste Team-Torserie",report.a.bestRun,report.b.bestRun)}
       <div class="duel-match-scorers">${scorerCard(report.a)}${scorerCard(report.b)}</div>
-      <p class="profile-footnote">Tor-Wartezeiten zählen ab Anpfiff und bei Bedarf bis Abpfiff; Eigentore sind keine selbst erzielten Treffer. Feuerrate: kürzester Abstand zwischen zwei eigenen Toren in dieser Partie. Spieler anklicken für ihre vollständigen Profile.</p></section>` : `<div class="duel-empty-report">${match.gespielt ? "Für diese Partie ist noch kein Torprotokoll hinterlegt." : "Dieses Halbfinale steht noch aus. Ergebnis, Tor-Zeitstrahl und Spielstatistiken erscheinen nach dem Spiel."}</div>`}
-    <section class="duel-current-teams"><div class="duel-section-head"><h4>Aktuelle Teamstatistiken</h4><span>${match.gespielt ? "Inklusive dieses Halbfinales" : "Aktueller Turnierstand"}</span></div>
+      <p class="profile-footnote">Tor-Wartezeiten zählen ab Anpfiff und bei Bedarf bis Abpfiff; Eigentore sind keine selbst erzielten Treffer. Feuerrate: kürzester Abstand zwischen zwei eigenen Toren in dieser Partie. Spieler anklicken für ihre vollständigen Profile.</p></section>` : key === "finale" && !match.gespielt ? finalPreviewMarkup(A,B) : `<div class="duel-empty-report">${match.gespielt ? "Für diese Partie ist noch kein Torprotokoll hinterlegt." : "Dieses Halbfinale steht noch aus. Ergebnis, Tor-Zeitstrahl und Spielstatistiken erscheinen nach dem Spiel."}</div>`}
+    <section class="duel-current-teams"><div class="duel-section-head"><h4>Aktuelle Teamstatistiken</h4><span>${match.gespielt ? "Inklusive dieser Partie" : "Aktueller Turnierstand"}</span></div>
       <div class="duel-form-row"><div><strong>Form · Tordifferenz</strong>${teamFormChart(A,true)}</div><div><strong>Form · Tordifferenz</strong>${teamFormChart(B,true)}</div></div>
       ${row("Spiele im Turnier",A.total.sp,B.total.sp)}${row("Siege",A.total.s,B.total.s)}${row("Erzielte Tore gesamt",A.total.tore,B.total.tore)}${row("Gegentore gesamt",A.total.gegen,B.total.gegen,true)}${row("Tore pro Spiel",A.total.sp ? A.total.tore/A.total.sp : null,B.total.sp ? B.total.tore/B.total.sp : null,false,numberDE)}${row("Gegentore pro Spiel",A.total.sp ? A.total.gegen/A.total.sp : null,B.total.sp ? B.total.gegen/B.total.sp : null,true,numberDE)}
       ${row("Ø Tor-Wartezeit gesamt",tempoA?.average,tempoB?.average,true,value => numberDE(value)+" s")}${row("Feuerrate gesamt",rateA.seconds,rateB.seconds,true,value => numberDE(value)+" s")}${row("Längste Durststrecke",droughtA.seconds,droughtB.seconds,true,value => formatSeconds(value)+" Min.")}${row("Elo aktuell",A.rating,B.rating)}
