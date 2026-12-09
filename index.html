@@ -1202,8 +1202,8 @@ const SPIELE = [
 const KO = {
   hf1:    { tag:"Dienstag", datum:"08.12.2026 12:30", titel:"Halbfinale 1 · Sieger A – Zweiter B", t1:10, t2:3, gespielt:true },
   hf2:    { tag:"Mittwoch",   datum:"02.12.2026 12:30", titel:"Halbfinale 2 · Sieger B – Zweiter A", t1:10, t2:6, gespielt:true },
-  platz3: { tag:"Mittwoch",   datum:"09.12.2026 12:30", titel:"Spiel um Platz 3",                    t1:0, t2:0, gespielt:false },
-  finale: { tag:"Mittwoch",   datum:"09.12.2026 12:45", titel:"Finale",                              t1:0, t2:0, gespielt:false },
+  platz3: { tag:"Mittwoch",   datum:"16.12.2026 12:30", titel:"Spiel um Platz 3",                    t1:0, t2:0, gespielt:false },
+  finale: { tag:"Mittwoch",   datum:"09.12.2026 12:45", titel:"Finale",                              t1:10, t2:9, gespielt:true },
 };
 
 /* =========================================================================
@@ -1410,6 +1410,18 @@ const KICKTIPP = {
 const DEFAULT_LOGO = "default.png";
 // Chronologische Tore: Seite a = Heimteam (a), Seite b = Gastteam (b) des jeweiligen Spiels.
 const MATCH_STORIES = [
+  {
+    datum:"09.12.2026 12:45", a:"Merge Conflict", b:"Alpha & Omega", duration:13 + 21 / 60,
+    goals:[
+      ["a","Matze","0:32"],["a","Matze","0:51"],["b","Alex","2:07"],
+      ["a","Matze","2:53"],["a","Tim","3:15"],["b","Alex","3:49"],
+      ["b","Otto","4:28"],["b","Alex","4:43"],["a","Tim","5:37"],
+      ["b","Tim","6:18",true],["a","Matze","6:55"],["b","Alex","8:00"],
+      ["a","Tim","8:21"],["a","Matze","8:44"],["b","Alex","9:11"],
+      ["b","Tim","10:03",true],["b","Alex","11:31"],["a","Matze","11:57"],
+      ["a","Matze","13:21"]
+    ]
+  },
   {
     datum:"08.12.2026 12:30", a:"Merge Conflict", b:"Sgladschdglei", duration:5 + 50 / 60,
     goals:[
